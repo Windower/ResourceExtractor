@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.Win32;
 using ResourceExtractor.Serializers;
@@ -28,6 +29,11 @@ internal class Program {
 		"roe_objectives",
 		"spells",
 		"weapon_skills",
+		"item_descriptions",
+		"spell_descriptions",
+		"blue_magic_descriptions",
+		"weapon_skill_descriptions",
+		"job_ability_descriptions",
 	];
 
 	private static readonly Dictionary<string, Dictionary<ushort, Dictionary<int, string>>> DatLut = new() {
@@ -47,6 +53,12 @@ internal class Program {
 			},
 			[0xD91D] = new() {
 				[0] = "ja",
+			},
+			[0xD9B5] = new() {
+				[0] = "endesc",
+			},
+			[0xD93D] = new() {
+				[0] = "jadesc",
 			},
 		},
 		["augments"] = new() {
@@ -97,12 +109,12 @@ internal class Program {
 			[0xD98F] = new() {
 				[0] = "id_en",
 				[4] = "en",
-				//[6] = "endesc",
+				[6] = "endesc",
 			},
 			[0xD917] = new() {
 				[0] = "id_ja",
 				[1] = "ja",
-				//[2] = "jadesc",
+				[2] = "jadesc",
 			},
 		},
 		["merit_points"] = new() {
@@ -134,6 +146,38 @@ internal class Program {
 			},
 			[0xD90A] = new() {
 				[0] = "jadesc",
+			},
+		},
+		["command_descriptions"] = new() {
+			[0xD987] = new() {
+				[0] = "en",
+			},
+			[0xD90F] = new() {
+				[0] = "ja",
+			},
+		},
+		["spell_descriptions"] = new() {
+			[0xD9B6] = new() {
+				[0] = "endesc",
+			},
+			[0xD93E] = new() {
+				[0] = "jadesc",
+			},
+		},
+		["blue_magic_descriptions"] = new() {
+			[0xD985] = new() {
+				[0] = "en",
+			},
+			[0xD90D] = new() {
+				[0] = "ja",
+			},
+		},
+		["trust_interactions"] = new() {
+			[0xD98D] = new() {
+				[0] = "en",
+			},
+			[0xD915] = new() {
+				[0] = "ja",
 			},
 		},
 		["regions"] = new() {
@@ -304,12 +348,20 @@ internal class Program {
 					en.id = ki.id_en;
 					en.en = ki.en;
 					en.category = category;
+					if (ki.ContainsKey("endesc")) {
+						en.endesc = ki.endesc;
+					}
+					if (ki.ContainsKey("jadesc")) {
+						en.jadesc = ki.jadesc;
+					}
 					keyItems[en.id] = en;
 				}
 
 				if (ki.id_ja != 0) {
 					dynamic ja = keyItems.TryGetValue(ki.id_ja, out dynamic entry_ja) ? entry_ja : new ModelObject();
+					ja.id = ki.id_ja;
 					ja.ja = ki.ja;
+					ja.category = category;
 					keyItems[ki.id_ja] = ja;
 				}
 			}
@@ -327,8 +379,8 @@ internal class Program {
 			foreach (var item in model.items) {
 				dynamic description = new ModelObject();
 				description.id = item.id;
-				description.en = item.endesc;
-				description.ja = item.jadesc;
+				description.en = item.ContainsKey("endesc") ? item.endesc : null;
+				description.ja = item.ContainsKey("jadesc") ? item.jadesc : null;
 
 				item.endesc = null;
 				item.jadesc = null;
@@ -531,6 +583,50 @@ internal class Program {
 				mount.prefix = "/mount";
 			}
 
+			// Mark Vana'Bout objectives, identified by a "(VB)"/"(VBD)" name suffix or a plaudits reward in either description page
+			foreach (var objective in model.roe_objectives) {
+				foreach (var key in new[] { "en", "ja" }) {
+					if ((bool) objective.ContainsKey(key) && objective[key] is string name && VanaBoutPattern.IsMatch(name)) {
+						objective[key] = VanaBoutPattern.Replace(name, "");
+						objective.vb = true;
+					}
+				}
+
+				foreach (var key in new[] { "endesc", "endesc2" }) {
+					if ((bool) objective.ContainsKey(key) && objective[key] is string description && PlauditsPattern.Match(description) is { Success: true } match) {
+						objective.plaudits = Int32.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+						objective.vb = true;
+						break;
+					}
+				}
+			}
+
+			model.spell_descriptions = new List<dynamic>();
+			foreach (var spell in model.spells) {
+				dynamic description = new ModelObject();
+				description.id = spell.id;
+				description.en = spell.ContainsKey("endesc") ? spell.endesc : null;
+				description.ja = spell.ContainsKey("jadesc") ? spell.jadesc : null;
+				model.spell_descriptions.Add(description);
+			}
+
+			model.weapon_skill_descriptions = new List<dynamic>();
+			model.job_ability_descriptions = new List<dynamic>();
+			foreach (var action in model.weapon_skills) {
+				dynamic description = new ModelObject();
+				description.id = action.id;
+				description.en = action.ContainsKey("endesc") ? action.endesc : null;
+				description.ja = action.ContainsKey("jadesc") ? action.jadesc : null;
+				model.weapon_skill_descriptions.Add(description);
+			}
+			foreach (var action in model.job_abilities) {
+				dynamic description = new ModelObject();
+				description.id = action.id;
+				description.en = action.ContainsKey("endesc") ? action.endesc : null;
+				description.ja = action.ContainsKey("jadesc") ? action.jadesc : null;
+				model.job_ability_descriptions.Add(description);
+			}
+
 			success = true;
 		} finally {
 			DisplayResult(success);
@@ -646,7 +742,6 @@ internal class Program {
 			ignore ??= [];
 
 			var entries = ((IList<dynamic>) model[name]).Where(obj => HasValidName(ignore, obj)).ToImmutableArray();
-
 			if (UpdateResourcesRepo) {
 				LuaFile.Write(OutDir, name, entries);
 			} else {
@@ -823,11 +918,22 @@ internal class Program {
 				}
 			}
 
+			if (name == "spell_descriptions" && model.spells != null) {
+				foreach (var spell in model.spells) {
+					if (spell.id >= 0 && spell.id < parsed.Length) {
+						spell.Merge(parsed[spell.id]);
+					}
+				}
+			}
+
 			result = true;
 		} finally {
 			DisplayResult(result);
 		}
 	}
+
+	private static readonly Regex VanaBoutPattern = new(@"\s*\(VBD?\)$");
+	private static readonly Regex PlauditsPattern = new(@"special reward:\s*(\d+)\s+plaudits", RegexOptions.IgnoreCase);
 
 	private static readonly IDictionary<string, string[]> IgnoreStrings = new Dictionary<string, string[]> {
 		["buffs"] = ["(None)", "(Imagery)"],

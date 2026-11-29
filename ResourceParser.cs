@@ -27,6 +27,37 @@ internal static class ResourceParser {
 		JapaneseDescription2 = 2, // RoE objectives only
 	}
 
+	private readonly record struct StringField(string Key, StringIndex Index);
+	private readonly record struct StringFields(StringField[] English, StringField[] Japanese);
+
+	private static readonly StringFields Basic = new([new("en", StringIndex.Name)], [new("ja", StringIndex.Name)]);
+
+	private static readonly StringFields Full = new(
+		[.. Basic.English,
+			new("en", StringIndex.Name),
+			new("art", StringIndex.EnglishArticle),
+			new("enl", StringIndex.EnglishLogSingular),
+			new("enlp", StringIndex.EnglishLogPlural),
+			new("endesc", StringIndex.EnglishDescription),
+		],
+		[.. Basic.Japanese,
+			new("ja", StringIndex.Name),
+			new("jal", StringIndex.Name),
+			new("jadesc", StringIndex.JapaneseDescription),
+		]
+	);
+
+	private static readonly StringFields Roe = new(
+		[.. Basic.English,
+			new("endesc", StringIndex.EnglishDescription),
+			new("endesc2", StringIndex.EnglishDescription2),
+		],
+		[.. Basic.Japanese,
+			new("jadesc", StringIndex.JapaneseDescription),
+			new("jadesc2", StringIndex.JapaneseDescription2),
+		]
+	);
+
 	private enum BlockType {
 		ContainerEnd = 0x00,
 		ContainerBegin = 0x01,
@@ -297,31 +328,27 @@ internal static class ResourceParser {
 			if (item.id >= 0xE000 && item.id < 0xF000) {
 				item.id -= 0xE000;
 
-				ParseBasicStrings(reader, item, Languages.English);
-				ParseBasicStrings(readerja, item, Languages.Japanese);
-
-				// The description can have a second page, it's appended as is
-				item.endesc = (string) DecodeEntry(reader, StringIndex.EnglishDescription) + (string) DecodeEntry(reader, StringIndex.EnglishDescription2);
-				item.jadesc = (string) DecodeEntry(readerja, StringIndex.JapaneseDescription) + (string) DecodeEntry(readerja, StringIndex.JapaneseDescription2);
+				ParseStrings(reader, item, Roe.English);
+				ParseStrings(readerja, item, Roe.Japanese);
 
 				model.roe_objectives.Add(item);
 			} else if (item.id >= 0xF000 && item.id < 0xF200) {
 				item.id -= 0xF000;
 
-				ParseBasicStrings(reader, item, Languages.English);
-				ParseBasicStrings(readerja, item, Languages.Japanese);
+				ParseStrings(reader, item, Basic.English);
+				ParseStrings(readerja, item, Basic.Japanese);
 
 				model.monstrosity.Add(item);
 			} else if (item.id >= 0xF200 && item.id < 0xF600) {
 				item.id -= 0xF200;
 
-				ParseBasicStrings(reader, item, Languages.English);
-				ParseBasicStrings(readerja, item, Languages.Japanese);
+				ParseStrings(reader, item, Basic.English);
+				ParseStrings(readerja, item, Basic.Japanese);
 
 				model.roe_categories.Add(item);
 			} else {
-				ParseFullStrings(reader, item, Languages.English);
-				ParseFullStrings(readerja, item, Languages.Japanese);
+				ParseStrings(reader, item, Full.English);
+				ParseStrings(readerja, item, Full.Japanese);
 
 				model.items.Add(item);
 			}
@@ -556,7 +583,6 @@ internal static class ResourceParser {
 			// Four requirements, high byte is the type (1 = roe objective, 4 = zone visited, 6 = unknown, Unity only (0 - 5 for Shared A - F, 0x100 - 0x103 for leader objectives), 7 = unity leader), the remaining 24 bits are the value
 			reader.ReadBytes(0x10);
 
-			// Unused entries are still read, so the reader ends up at the string table (0x238)
 			if (i >= count) {
 				continue;
 			}
@@ -577,36 +603,11 @@ internal static class ResourceParser {
 		}
 	}
 
-	private static void ParseBasicStrings(BinaryReader reader, dynamic item, Languages language) {
-		// This can potentially be used to disambiguate between languages as well, as their string counts are unique
-		reader.ReadUInt32(); // String count
+	private static void ParseStrings(BinaryReader reader, dynamic item, StringField[] fields) {
+		reader.ReadUInt32(); // Entry count
 
-		switch (language) {
-			case Languages.English:
-				item.en = DecodeEntry(reader, StringIndex.Name);
-				break;
-
-			case Languages.Japanese:
-				item.ja = DecodeEntry(reader, StringIndex.Name);
-				break;
-		}
-	}
-
-	private static void ParseFullStrings(BinaryReader reader, dynamic item, Languages language) {
-		ParseBasicStrings(reader, item, language);
-
-		switch (language) {
-			case Languages.English:
-				item.art = DecodeEntry(reader, StringIndex.EnglishArticle);
-				item.enl = DecodeEntry(reader, StringIndex.EnglishLogSingular);
-				item.enlp = DecodeEntry(reader, StringIndex.EnglishLogPlural);
-				item.endesc = DecodeEntry(reader, StringIndex.EnglishDescription);
-				break;
-
-			case Languages.Japanese:
-				item.jal = DecodeEntry(reader, StringIndex.Name);
-				item.jadesc = DecodeEntry(reader, StringIndex.JapaneseDescription);
-				break;
+		foreach (var field in fields) {
+			item[field.Key] = DecodeEntry(reader, field.Index);
 		}
 	}
 

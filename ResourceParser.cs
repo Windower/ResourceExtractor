@@ -34,14 +34,12 @@ internal static class ResourceParser {
 
 	private static readonly StringFields Full = new(
 		[.. Basic.English,
-			new("en", StringIndex.Name),
 			new("art", StringIndex.EnglishArticle),
 			new("enl", StringIndex.EnglishLogSingular),
 			new("enlp", StringIndex.EnglishLogPlural),
 			new("endesc", StringIndex.EnglishDescription),
 		],
 		[.. Basic.Japanese,
-			new("ja", StringIndex.Name),
 			new("jal", StringIndex.Name),
 			new("jadesc", StringIndex.JapaneseDescription),
 		]

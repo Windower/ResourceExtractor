@@ -467,19 +467,11 @@ internal static class ResourceParser {
 	}
 
 	private static void ParseAutomatonItem(BinaryReader reader, dynamic item) {
-		item.slot = reader.ReadByte(); // 10, 1 = head, 2 = frame, 3 = attachment
+		item.slot = reader.ReadByte();
 		reader.ReadBytes(0x03); // Unknown 11 - 13, always zero
 
-		// 14 - 17, one nibble per element, low nibble first (Fire, Ice, Wind, Earth, Lightning, Water, Light, Dark)
-		// Elemental capacity for heads and frames, elemental cost for attachments
-		item.elements = new Dictionary<int, int>();
-		var packed = reader.ReadBytes(0x04);
-		for (var element = 0; element < 8; ++element) {
-			var value = (packed[element / 2] >> (element % 2 * 4)) & 0x0F;
-			if (value > 0) {
-				item.elements.Add(element, value);
-			}
-		}
+		var packed = reader.ReadUInt32();
+		item.elements = new ZeroList<uint>(Enumerable.Range(0, 8).Select(i => packed >> (i * 4) & 0xF));
 
 		reader.ReadBytes(0x04); // Unknown 18 - 1B, always zero
 

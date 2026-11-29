@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 
@@ -17,6 +17,7 @@ internal class LuaAttribute(string key, object value) {
 		value switch {
 			string or Enum => $"\"{value.ToString().Replace("\"", "\\\"").Replace("\n", "\\n")}\"",
 			IDictionary dictionary => $"{{{String.Join(",", dictionary.Keys.Cast<object>().Select(key => $"{MakeKey(key)}={MakeValue(dictionary[key])}"))}}}",
+			IZeroList zlist => $"{{[0]={String.Join(",", zlist.Cast<object>().Select(MakeValue))}}}",
 			IEnumerable enumerable => $"{{{String.Join(",", enumerable.Cast<object>().Select(MakeValue))}}}",
 			_ => FormattableString.Invariant($"{value}").ToLower(),
 		};

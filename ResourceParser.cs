@@ -22,9 +22,9 @@ internal static class ResourceParser {
 		EnglishLogSingular = 2,
 		EnglishLogPlural = 3,
 		EnglishDescription = 4,
-		EnglishDescription2 = 5, // RoE objectives only
+		EnglishDescription2 = 5,
 		JapaneseDescription = 1,
-		JapaneseDescription2 = 2, // RoE objectives only
+		JapaneseDescription2 = 2,
 	}
 
 	private readonly record struct StringField(string Key, StringIndex Index);

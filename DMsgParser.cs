@@ -86,7 +86,7 @@ internal class DMsgParser {
 							stringlength++;
 						}
 
-						value = ShiftJISFF11Encoding.ShiftJISFF11.GetString(data, entryoffset, stringlength);
+						value = ShiftJISFF11Encoding.Parse(data, stringlength, entryoffset);
 						break;
 					case 1:
 						value = BitConverter.ToInt32(data, entryoffset);

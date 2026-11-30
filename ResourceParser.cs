@@ -615,9 +615,9 @@ internal static class ResourceParser {
 				var length = (int) (stream.Position - dataorigin) - 1;
 				stream.Position = dataorigin;
 
-				var res = ShiftJISFF11Encoding.ShiftJISFF11.GetString(reader.ReadBytes(length), 0, length);
+				var bytes = reader.ReadBytes(length);
 				stream.Position = origin;
-				return res;
+				return ShiftJISFF11Encoding.Parse(bytes);
 
 			case 1:
 				var value = reader.ReadInt32();

@@ -34,8 +34,8 @@ internal class DialogParser {
 				--length;
 			}
 
-			objects[i] = new ModelObject {
-				{key, ShiftJISFF11Encoding.ShiftJISFF11.GetString(data, offset, length)}
+			objects[i] = new ModelObject() {
+				{key, ShiftJISFF11Encoding.Parse(data, length, offset)}
 			};
 		}
 

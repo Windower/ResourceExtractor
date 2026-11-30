@@ -69,7 +69,7 @@ internal class DMsgStringList : IList<IList<object>> {
 								stringlength++;
 							}
 
-							s[j] = ShiftJISFF11Encoding.ShiftJISFF11.GetString(data, entryoffset, stringlength);
+							s[j] = ShiftJISFF11Encoding.Parse(data, stringlength, entryoffset);
 							break;
 						case 1:
 							s[j] = BitConverter.ToInt32(data, entryoffset);
@@ -120,7 +120,7 @@ internal class DMsgStringList : IList<IList<object>> {
 								length++;
 							}
 
-							s[j] = ShiftJISFF11Encoding.ShiftJISFF11.GetString(data, entryoffset, length);
+							s[j] = ShiftJISFF11Encoding.Parse(data, length, entryoffset);
 							break;
 						case 1:
 							s[j] = BitConverter.ToInt32(data, entryoffset);

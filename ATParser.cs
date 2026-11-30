@@ -29,10 +29,10 @@ internal class ATParser {
 						++length;
 					}
 
-					name = ShiftJISFF11Encoding.ShiftJISFF11.GetString(nameData, 0, length);
+					name = ShiftJISFF11Encoding.Parse(nameData, length);
 				} else {
 					var length = reader.ReadByte();
-					name = ShiftJISFF11Encoding.ShiftJISFF11.GetString(reader.ReadBytes(length), 0, length - 1);
+					name = ShiftJISFF11Encoding.Parse(reader.ReadBytes(length), length - 1);
 
 					if (language == 1) {
 						reader.ReadBytes(reader.ReadByte());

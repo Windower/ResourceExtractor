@@ -4,13 +4,18 @@ using System.Text;
 namespace ResourceExtractor; 
 
 internal class ShiftJISFF11Encoding(ShiftJISFF11Encoding.Context context) : Encoding {
-	public enum Context { None, Dialog }
-
-	public static readonly Encoding ShiftJISFF11 = new ShiftJISFF11Encoding();
-
-	public ShiftJISFF11Encoding()
-		: this(Context.None) {
+	public enum Context {
+		None,
+		Dialog,
 	}
+
+	public ShiftJISFF11Encoding() : this(Context.None) {
+	}
+
+	public static string Parse(byte[] bytes, int? count = null, int? offset = null) =>
+		ShiftJISFF11.GetString(bytes, offset ?? 0, count ?? bytes.Length).Trim();
+
+	private static readonly ShiftJISFF11Encoding ShiftJISFF11 = new();
 
 	public override int GetByteCount(char[] chars, int index, int count) {
 		throw new NotImplementedException();

@@ -4,9 +4,9 @@ using System.Linq;
 
 namespace ResourceExtractor.Serializers;
 
-internal class LuaAttribute(string key, object value) {
-	public override string ToString() =>
-		FormattableString.Invariant($"{MakeKey(key)}={MakeValue(value)}");
+public record struct LuaAttribute(string Key, object Value) {
+	public readonly override string ToString() =>
+		FormattableString.Invariant($"{MakeKey(Key)}={MakeValue(Value)}");
 
 	private static string MakeKey(object key) =>
 		key is string

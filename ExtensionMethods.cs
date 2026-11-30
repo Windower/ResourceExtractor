@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace ResourceExtractor; 
 
-internal static class ExtensionMethods {
+public static class ExtensionMethods {
 	public static R Let<T, R>(this T value, Func<T, R> fn) =>
 		fn(value);
 

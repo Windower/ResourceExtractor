@@ -1,6 +1,6 @@
-﻿namespace ResourceExtractor; 
+namespace ResourceExtractor; 
 
-internal enum AbilityType {
+public enum AbilityType {
 	Misc = 0,
 	JobAbility = 1,
 	PetCommand = 2,

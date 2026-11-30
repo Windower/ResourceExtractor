@@ -1,6 +1,6 @@
-﻿namespace ResourceExtractor; 
+namespace ResourceExtractor; 
 
-internal enum MagicType {
+public enum MagicType {
 	None = 0,
 	WhiteMagic = 1,
 	BlackMagic = 2,

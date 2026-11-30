@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Text;
 
 namespace ResourceExtractor; 
 
-internal class ShiftJISFF11Encoding(ShiftJISFF11Encoding.Context context) : Encoding {
+public class ShiftJISFF11Encoding(ShiftJISFF11Encoding.Context context) : Encoding {
 	public enum Context {
 		None,
 		Dialog,

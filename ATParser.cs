@@ -1,50 +1,45 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 
-namespace ResourceExtractor; 
+namespace ResourceExtractor;
 
-internal class ATParser {
-	internal static dynamic[] Parse(Stream stream, string key) {
-		var objects = new List<ModelObject>();
+public class ATParser {
+	public static IEnumerable<ModelObject> Parse(Stream stream, string key) {
 
-		using (var reader = new BinaryReader(stream)) {
-			while (stream.Position < stream.Length) {
-				reader.ReadByte();
-				var language = reader.ReadByte();
-				var id = 0x100 * reader.ReadByte() | reader.ReadByte();
+		using var reader = new BinaryReader(stream);
+		while (stream.Position < stream.Length) {
+			reader.ReadByte();
+			var language = reader.ReadByte();
+			var id = 0x100 * reader.ReadByte() | reader.ReadByte();
 
-				dynamic entry = new ModelObject();
-				entry.id = id;
+			var entry = new ModelObject(id);
 
-				string name;
+			string name;
 
-				if ((id & 0xFF) == 0) {
-					reader.ReadBytes(0x20);
-					var nameData = reader.ReadBytes(0x20);
-					reader.ReadInt32();
-					reader.ReadInt32();
+			if ((id & 0xFF) == 0) {
+				reader.ReadBytes(0x20);
+				var nameData = reader.ReadBytes(0x20);
+				reader.ReadInt32();
+				reader.ReadInt32();
 
-					var length = 0;
-					while (nameData[length] != 0x00) {
-						++length;
-					}
-
-					name = ShiftJISFF11Encoding.Parse(nameData, length);
-				} else {
-					var length = reader.ReadByte();
-					name = ShiftJISFF11Encoding.Parse(reader.ReadBytes(length), length - 1);
-
-					if (language == 1) {
-						reader.ReadBytes(reader.ReadByte());
-					}
+				var length = 0;
+				while (nameData[length] != 0x00) {
+					++length;
 				}
 
-				entry[key] = name;
+				name = ShiftJISFF11Encoding.Parse(nameData, length);
+			} else {
+				var length = reader.ReadByte();
+				name = ShiftJISFF11Encoding.Parse(reader.ReadBytes(length), length - 1);
 
-				objects.Add(entry);
+				if (language == 1) {
+					reader.ReadBytes(reader.ReadByte());
+				}
 			}
-		}
 
-		return objects.ToArray();
+			entry[key] = name;
+
+			yield return entry;
+		}
 	}
 }

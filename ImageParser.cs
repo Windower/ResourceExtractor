@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.IO;
 using System.Runtime.Versioning;
@@ -6,8 +6,8 @@ using System.Runtime.Versioning;
 namespace ResourceExtractor; 
 
 [SupportedOSPlatform("windows")]
-internal static class ImageParser {
-	internal static Bitmap Parse(Stream stream, bool ignoreAlpha = false) {
+public static class ImageParser {
+	public static Bitmap Parse(Stream stream, bool ignoreAlpha = false) {
 		var flag = stream.Read<byte>(0x30);
 		var header = stream.Read<ImageHeader>(0x41);
 

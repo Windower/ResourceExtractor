@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
@@ -7,8 +7,8 @@ using System.Runtime.Versioning;
 namespace ResourceExtractor; 
 
 [SupportedOSPlatform("windows")]
-internal static class DxtParser {
-	internal static Bitmap Parse(BinaryReader reader, ImageHeader header, bool ignoreAlpha = false) {
+public static class DxtParser {
+	public static Bitmap Parse(BinaryReader reader, ImageHeader header, bool ignoreAlpha = false) {
 		var format = (header.Type == ImageType.DXT2 || header.Type == ImageType.DXT4) ? PixelFormat.Format32bppPArgb : PixelFormat.Format32bppArgb;
 		var result = new Bitmap(header.Width, header.Height, format);
 		try {

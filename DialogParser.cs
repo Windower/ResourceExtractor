@@ -1,11 +1,12 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
 namespace ResourceExtractor; 
 
-internal class DialogParser {
-	internal static dynamic[] Parse(Stream stream, string key) {
+public class DialogParser {
+	public static IEnumerable<ModelObject> Parse(Stream stream, string key) {
 		var header = stream.Read<Header>(0);
 		// First valid value was included in the header to get the table size
 		stream.Position -= 4;
@@ -24,8 +25,6 @@ internal class DialogParser {
 			table = datastream.ReadArray<int>(header.TableSize);
 		}
 
-		dynamic objects = new ModelObject[header.TableSize];
-
 		for (var i = 0; i < table.Length; ++i) {
 			var offset = table[i];
 			var length = (i + 1 < table.Length ? table[i + 1] : data.Length) - offset;
@@ -34,12 +33,10 @@ internal class DialogParser {
 				--length;
 			}
 
-			objects[i] = new ModelObject() {
+			yield return new(i) {
 				{key, ShiftJISFF11Encoding.Parse(data, length, offset)}
 			};
 		}
-
-		return objects;
 	}
 
 	[StructLayout(LayoutKind.Sequential, Pack = 4, Size = 8)]

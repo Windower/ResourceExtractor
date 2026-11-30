@@ -1,6 +1,6 @@
-﻿namespace ResourceExtractor; 
+namespace ResourceExtractor; 
 
-internal enum Languages {
+public enum Languages {
 	English = 0,
 	Japanese = 1,
 }

@@ -1,12 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 
 namespace ResourceExtractor; 
 
-internal class DatParser {
-	private DatParser() { }
-
-	public static dynamic[] Parse(Stream stream, IDictionary<int, string> fields) {
+public static class DatParser {
+	public static IEnumerable<ModelObject> Parse(Stream stream, IDictionary<int, string> fields) {
 		var format = stream.Read<ulong>();
 		stream.Position = 0;
 

@@ -1,69 +1,53 @@
-﻿using System.Collections;
+using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Dynamic;
+using System.Linq;
+using System.Reflection;
 
-namespace ResourceExtractor; 
+namespace ResourceExtractor;
 
-internal class ModelObject : DynamicObject, IEnumerable<KeyValuePair<string, object>> {
+public class ModelObject(int id) : IDictionary<string, object> {
 	private readonly IDictionary<string, object> map = new Dictionary<string, object>();
 
-	public override bool TryGetMember(GetMemberBinder binder, out object result) =>
-		map.TryGetValue(binder.Name, out result);
+	[FieldInfo("id")]
+	public int Id { get; set; } = id;
+	[FieldInfo("en")]
+	public string English { get; set; }
+	[FieldInfo("ja")]
+	public string Japanese { get; set; }
+	[FieldInfo("enl")]
+	public string EnglishLog { get; set; }
+	[FieldInfo("jal")]
+	public string JapaneseLog { get; set; }
 
-	public override bool TrySetMember(SetMemberBinder binder, object value) {
-		if (value != null) {
-			map[binder.Name] = value;
-		} else {
-			map.Remove(binder.Name);
+	public object this[string key] {
+		get {
+			var field = FindField(key);
+			return field is null ? map[key] : field.Value.Property.GetValue(this);
 		}
-		return true;
-	}
-
-	public override bool TryGetIndex(GetIndexBinder binder, object[] indexes, out object result) {
-		result = null;
-		return indexes.Length == 1 && indexes[0] is string name && map.TryGetValue(name, out result);
-	}
-
-	public override bool TrySetIndex(SetIndexBinder binder, object[] indexes, object value) {
-		if (indexes.Length != 1 || indexes[0] is not string name) {
-			return false;
+		set {
+			var field = FindField(key);
+			if (field is not null) {
+				field.Value.Property.SetValue(this, value);
+			} else {
+				map[key] = value;
+			}
 		}
-
-		if (value != null) {
-			map[name] = value;
-		} else {
-			map.Remove(name);
-		}
-		return true;
-	}
-
-	public override bool TryDeleteMember(DeleteMemberBinder binder) {
-		map.Remove(binder.Name);
-		return true;
-	}
-
-	public override bool TryDeleteIndex(DeleteIndexBinder binder, object[] indexes) {
-		if (indexes.Length != 1 || indexes[0] is not string name) {
-			return false;
-		}
-
-		map.Remove(name);
-		return true;
 	}
 
 	public void Add(string key, object value) =>
-		map.Add(key, value);
-
-	public void Add(KeyValuePair<string, object> item) =>
-		map.Add(item);
+		this[key] = value;
 
 	public void Remove(string key) =>
 		map.Remove(key);
 
-	public void Remove(KeyValuePair<string, object> item) =>
-		map.Remove(item);
-
 	public void Merge(ModelObject other) {
+		foreach (var field in Fields) {
+			var value = field.Property.GetValue(other);
+			if (value is not null) {
+				field.Property.SetValue(this, value);
+			}
+		}
 		foreach (var pair in other) {
 			map[pair.Key] = pair.Value;
 		}
@@ -75,10 +59,42 @@ internal class ModelObject : DynamicObject, IEnumerable<KeyValuePair<string, obj
 	public bool TryGetValue(string key, out object result) =>
 		map.TryGetValue(key, out result);
 
+	public static readonly Field[] Fields = [.. typeof(ModelObject).GetProperties()
+		.Select(property => new Field(property, property.GetCustomAttribute<FieldInfoAttribute>()))
+		.Where(field => field.Info is not null)
+		.Select(field => field.Info.Name is not null ? field : field with { Info = new(MakeFieldName(field.Property.Name))})];
+
+	private static Field? FindField(string key) {
+		foreach (var field in Fields) {
+			if (field.Info.Name == key) {
+				return field;
+			}
+		}
+
+		return null;
+	}
+
+	public readonly record struct Field(PropertyInfo Property, FieldInfoAttribute Info);
+
+	private static string MakeFieldName(string input) =>
+		new([.. input.SelectMany(c => Char.IsUpper(c) ? new[] { '_', Char.ToLowerInvariant(c) } : [c]).Skip(1)]);
+
 	IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() =>
 		map.GetEnumerator();
 
 	IEnumerator IEnumerable.GetEnumerator() =>
 		map.GetEnumerator();
-}
 
+	public ICollection<string> Keys => map.Keys;
+	public int Count => map.Count;
+	public void CopyTo(KeyValuePair<string, object>[] array, int arrayIndex) =>
+		map.CopyTo(array, arrayIndex);
+
+	public ICollection<object> Values => throw new NotSupportedException();
+	public bool IsReadOnly => throw new NotSupportedException();
+	public void Add(KeyValuePair<string, object> item) => throw new NotSupportedException();
+	bool IDictionary<string, object>.Remove(string key) => throw new NotSupportedException();
+	public void Clear() => throw new NotSupportedException();
+	public bool Contains(KeyValuePair<string, object> item) => throw new NotSupportedException();
+	bool ICollection<KeyValuePair<string, object>>.Remove(KeyValuePair<string, object> item) => throw new NotSupportedException();
+}

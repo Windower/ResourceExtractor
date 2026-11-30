@@ -6,8 +6,8 @@ using System.Linq;
 
 namespace ResourceExtractor.Serializers; 
 
-internal static class LuaFile {
-	public static void Write(string outDir, string name, IImmutableList<dynamic> entries) {
+public static class LuaFile {
+	public static void Write(string outDir, string name, IImmutableList<ModelObject> entries) {
 		using var file = new StreamWriter(Path.Combine(outDir, FormattableString.Invariant($"{name}.lua"))) {
 			NewLine = "\n",
 		};
@@ -17,8 +17,8 @@ internal static class LuaFile {
 		file.WriteLine("return {");
 
 		var keys = new HashSet<string>();
-		foreach (var entry in entries.Select(entry => new LuaEntry(entry)).OrderBy(entry => entry.ID)) {
-			file.WriteLine($"    [{entry.ID}] = {entry},");
+		foreach (var entry in entries.Select(entry => new LuaEntry(entry)).OrderBy(entry => entry.Id)) {
+			file.WriteLine($"    [{entry.Id}] = {entry},");
 			keys.UnionWith(entry.Keys);
 		}
 

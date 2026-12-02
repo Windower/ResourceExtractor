@@ -28,6 +28,7 @@ internal class Program {
 		"roe_objectives",
 		"spells",
 		"weapon_skills",
+		"weather_patterns",
 	];
 
 	private static readonly Dictionary<string, Dictionary<ushort, Dictionary<int, string>>> DatLut = new() {
@@ -198,6 +199,9 @@ internal class Program {
 			LoadMainData(); // Abilities, Spells
 
 			ParseStringTables();
+			Console.WriteLine();
+
+			LoadWeatherData(); // Zone weather patterns
 			Console.WriteLine();
 
 			PostProcess();
@@ -762,6 +766,18 @@ internal class Program {
 		try {
 			using var file = File.OpenRead(GetPath(0x0051));
 			ResourceParser.ParseMainStream(file);
+		} catch {
+			DisplayError();
+			throw;
+		}
+
+		DisplaySuccess();
+	}
+
+	private static void LoadWeatherData() {
+		DisplayMessage("Loading weather data...");
+		try {
+			WeatherParser.Parse(model);
 		} catch {
 			DisplayError();
 			throw;

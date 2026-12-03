@@ -195,7 +195,7 @@ internal class Program {
 			ResourceParser.Initialize(model);
 
 			LoadItemData(); // Items, Monstrosity
-			LoadMainData(); // Abilities, Spells, Blue Magic
+			LoadMainData(); // Abilities, Spells
 
 			ParseStringTables();
 			Console.WriteLine();

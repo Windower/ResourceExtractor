@@ -195,7 +195,7 @@ internal class Program {
 			ResourceParser.Initialize(model);
 
 			LoadItemData(); // Items, Monstrosity
-			LoadMainData(); // Abilities, Spells
+			LoadMainData(); // Abilities, Spells, Blue Magic
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -762,6 +762,8 @@ internal class Program {
 		try {
 			using var file = File.OpenRead(GetPath(0x0051));
 			ResourceParser.ParseMainStream(file);
+			using var blueMagic = File.OpenRead(GetPath(0x005A));
+			ResourceParser.ParseBlueMagic(blueMagic);
 		} catch {
 			DisplayError();
 			throw;

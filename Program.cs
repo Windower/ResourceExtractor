@@ -49,6 +49,14 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
+		["alterego_points"] = new() {
+			[0xD983] = new() {
+				[0] = "en",
+			},
+			[0xD90B] = new() {
+				[0] = "ja",
+			},
+		},
 		["augments"] = new() {
 			[0xD98C] = new() {
 				[0] = "en",
@@ -518,6 +526,30 @@ internal class Program {
 			}
 
 			model["job_points"].RemoveAll(jobPoint => jobPoint.Id == 0);
+
+			// Alter ego points: each ID has two strings (name at 2n, help text at 2n + 1)
+			// and one 4-byte record in the data DAT
+			var alterEgoStrings = model["alterego_points"];
+			model["alterego_points"] = [];
+			using var alterEgoStream = File.OpenRead(GetPath(0x0061));
+			using var alterEgoReader = new BinaryReader(alterEgoStream);
+			for (var id = 0; alterEgoStream.Position < alterEgoStream.Length && id * 2 + 1 < alterEgoStrings.Count; ++id) {
+				alterEgoReader.ReadInt16(); // Order within the group
+				var upgradeable = alterEgoReader.ReadByte() != 0;
+				var maxLevel = alterEgoReader.ReadByte();
+				if (!upgradeable) {
+					continue;
+				}
+
+				model["alterego_points"].Add(new ModelObject(id) {
+					English = alterEgoStrings[id * 2].English,
+					Japanese = alterEgoStrings[id * 2].Japanese,
+					["endesc"] = alterEgoStrings[id * 2 + 1].English,
+					["jadesc"] = alterEgoStrings[id * 2 + 1].Japanese,
+					["_upgradeable"] = upgradeable,
+					["max_level"] = maxLevel,
+				});
+			}
 
 			foreach (var mount in model["mounts"]) {
 				mount["prefix"] = "/mount";

@@ -527,29 +527,33 @@ internal class Program {
 
 			model["job_points"].RemoveAll(jobPoint => jobPoint.Id == 0);
 
-			// Alter ego points: each ID has two strings (name at 2n, help text at 2n + 1)
-			// and one 4-byte record in the data DAT
-			var alterEgoStrings = model["alterego_points"];
-			model["alterego_points"] = [];
+			// Split alter ego point names/descriptions and filter garbage values
 			using var alterEgoStream = File.OpenRead(GetPath(0x0061));
 			using var alterEgoReader = new BinaryReader(alterEgoStream);
-			for (var id = 0; alterEgoStream.Position < alterEgoStream.Length && id * 2 + 1 < alterEgoStrings.Count; ++id) {
-				alterEgoReader.ReadInt16(); // Order within the group
-				var upgradeable = alterEgoReader.ReadByte() != 0;
-				var maxLevel = alterEgoReader.ReadByte();
-				if (!upgradeable) {
+			foreach (var alterEgoPoint in model["alterego_points"]) {
+				// The first 16 entries contain the category names
+				if (alterEgoPoint.Id < 0x10 || alterEgoPoint.English.StartsWith("サブカテゴリ")) {
+					alterEgoPoint.Id = 0;
 					continue;
 				}
 
-				model["alterego_points"].Add(new ModelObject(id) {
-					English = alterEgoStrings[id * 2].English,
-					Japanese = alterEgoStrings[id * 2].Japanese,
-					["endesc"] = alterEgoStrings[id * 2 + 1].English,
-					["jadesc"] = alterEgoStrings[id * 2 + 1].Japanese,
-					["_upgradeable"] = upgradeable,
-					["max_level"] = maxLevel,
-				});
+				// Uneven entries contain the descriptions for the previous entry
+				if (alterEgoPoint.Id % 2 != 1) {
+					// The data DAT has one 4-byte record per name
+					alterEgoStream.Position = alterEgoPoint.Id / 2 * 4;
+					alterEgoReader.ReadInt16(); // menu order
+					alterEgoReader.ReadByte(); // 1 = available in menu
+					alterEgoPoint["max_level"] = alterEgoReader.ReadByte();
+					continue;
+				}
+
+				model["alterego_points"][alterEgoPoint.Id - 1]["endesc"] = alterEgoPoint.English;
+				model["alterego_points"][alterEgoPoint.Id - 1]["jadesc"] = alterEgoPoint.Japanese;
+
+				alterEgoPoint.Id = 0;
 			}
+
+			model["alterego_points"].RemoveAll(alterEgoPoint => alterEgoPoint.Id == 0);
 
 			foreach (var mount in model["mounts"]) {
 				mount["prefix"] = "/mount";

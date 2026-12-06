@@ -204,6 +204,7 @@ internal class Program {
 
 			LoadItemData(); // Items, Monstrosity
 			LoadMainData(); // Abilities, Spells
+			LoadBlueMagicData(); // Blue Magic
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -798,6 +799,19 @@ internal class Program {
 		try {
 			using var file = File.OpenRead(GetPath(0x0051));
 			ResourceParser.ParseMainStream(file);
+		} catch {
+			DisplayError();
+			throw;
+		}
+
+		DisplaySuccess();
+	}
+
+	private static void LoadBlueMagicData() {
+		DisplayMessage("Loading blue magic data...");
+		try {
+			using var blueMagic = File.OpenRead(GetPath(0x005A));
+			ResourceParser.ParseBlueMagic(blueMagic);
 		} catch {
 			DisplayError();
 			throw;

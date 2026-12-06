@@ -292,6 +292,26 @@ public static class ResourceParser {
 		return spell;
 	}
 
+	public static void ParseBlueMagic(Stream stream) {
+		var spells = model["spells"].Where(spell => spell.Id is >= 0x200 and < 0x300).ToDictionary(spell => spell.Id);
+		using var reader = new BinaryReader(stream);
+		while (reader.BaseStream.Position != reader.BaseStream.Length) {
+			var id = 0x200 + reader.ReadByte();
+			var points = reader.ReadSByte(); // -1 = no spell, 0 = Unbridled Learning
+			reader.ReadByte(); // ID dupe
+			reader.ReadByte(); // Monster type
+			reader.ReadSByte(); // Level
+			var physical = reader.ReadByte() == 1;
+
+			if (points == -1 || !spells.TryGetValue(id, out var spell)) {
+				continue;
+			}
+
+			spell["blu_points"] = points;
+			spell["physical"] = physical;
+		}
+	}
+
 	public static void ParseItems(Stream stream, Stream streamja) {
 		const int length = 0x1400;
 		var data = new byte[length];

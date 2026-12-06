@@ -540,10 +540,9 @@ internal class Program {
 
 				// Uneven entries contain the descriptions for the previous entry
 				if (alterEgoPoint.Id % 2 != 1) {
-					// The data DAT has one 4-byte record per name
 					alterEgoStream.Position = alterEgoPoint.Id / 2 * 4;
-					alterEgoReader.ReadInt16(); // menu order
-					alterEgoReader.ReadByte(); // 1 = available in menu
+					alterEgoReader.ReadInt16();
+					alterEgoReader.ReadByte();
 					alterEgoPoint["max_level"] = alterEgoReader.ReadByte();
 					continue;
 				}

@@ -293,17 +293,17 @@ public static class ResourceParser {
 	}
 
 	public static void ParseBlueMagic(Stream stream) {
-		var spells = model["spells"].ToDictionary(spell => spell.Id);
+		var spells = model["spells"].Where(spell => spell.Id is >= 0x200 and < 0x300).ToDictionary(spell => spell.Id);
 		using var reader = new BinaryReader(stream);
-		for (var i = 0; i < 0x100; ++i) {
-			reader.ReadByte();
-			var points = reader.ReadByte(); // 0xFF = no spell, 0 = Unbridled Learning
-			reader.ReadByte();
+		while (reader.BaseStream.Position != reader.BaseStream.Length) {
+			var id = 0x200 + reader.ReadByte();
+			var points = reader.ReadSByte(); // -1 = no spell, 0 = Unbridled Learning
+			reader.ReadByte(); // ID dupe
 			var monsterType = reader.ReadByte();
-			reader.ReadByte();
+			reader.ReadSByte(); // Level
 			var physical = reader.ReadByte() == 1;
 
-			if (points == 0xFF || !spells.TryGetValue(0x200 + i, out var spell)) {
+			if (points == -1 || !spells.TryGetValue(id, out var spell)) {
 				continue;
 			}
 

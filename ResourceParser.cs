@@ -299,7 +299,7 @@ public static class ResourceParser {
 			var id = 0x200 + reader.ReadByte();
 			var points = reader.ReadSByte(); // -1 = no spell, 0 = Unbridled Learning
 			reader.ReadByte(); // ID dupe
-			var monsterType = reader.ReadByte();
+			reader.ReadByte(); // Monster type
 			reader.ReadSByte(); // Level
 			var physical = reader.ReadByte() == 1;
 
@@ -308,7 +308,6 @@ public static class ResourceParser {
 			}
 
 			spell["blu_points"] = points;
-			spell["monster_type"] = monsterType;
 			spell["physical"] = physical;
 		}
 	}

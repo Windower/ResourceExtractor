@@ -264,6 +264,9 @@ internal class Program {
 
 		var success = false;
 		try {
+			model["items"].RemoveAll(item => item.Id is >= 29681 and <= 29693);
+			model["jobs"].RemoveAll(job => job.Id is >= 24);
+
 			// Add log names for non-english languages
 			foreach (var buff in model["buffs"]) {
 				if (buff.Japanese is not null) {
@@ -685,36 +688,24 @@ internal class Program {
 					model[fixset.Name.LocalName] = data;
 				}
 
-				var update = fixset.Element("update");
-				if (update != null) {
-					foreach (var fix in update.Elements()) {
-						var id = Int32.Parse(fix.Attribute("id").Value);
+				foreach (var fix in fixset.Elements()) {
+					var id = Int32.Parse(fix.Attribute("id").Value);
 
-						var element = data.SingleOrDefault(entry => entry.Id == id);
-						if (element is null) {
-							var entry = new ModelObject(id);
+					var element = data.SingleOrDefault(entry => entry.Id == id);
+					if (element is null) {
+						var entry = new ModelObject(id);
 
-							foreach (var attr in fix.Attributes().Where(attribute => attribute.Name.LocalName is not "id")) {
-								entry[attr.Name.LocalName] = attr.Value.Parse();
-							}
-
-							data.Add(entry);
-							continue;
+						foreach (var attr in fix.Attributes().Where(attribute => attribute.Name.LocalName is not "id")) {
+							entry[attr.Name.LocalName] = attr.Value.Parse();
 						}
 
-						foreach (var attr in fix.Attributes()) {
-							element[attr.Name.LocalName] = attr.Value.Parse();
-						}
+						data.Add(entry);
+						continue;
 					}
-				}
 
-				var remove = fixset.Element("remove");
-				if (remove == null) {
-					continue;
-				}
-
-				foreach (var fix in remove.Elements()) {
-					data.RemoveAll(entry => entry.Id == Int32.Parse(fix.Attribute("id").Value));
+					foreach (var attr in fix.Attributes()) {
+						element[attr.Name.LocalName] = attr.Value.Parse();
+					}
 				}
 			}
 		} catch {
@@ -844,7 +835,7 @@ internal class Program {
 		HasValidName(IgnoreStrings.TryGetValue(name, out var value) ? value : [], obj);
 
 	private static bool HasValidName(string[] ignore, ModelObject res) =>
-		new[] { res.English, res.Japanese }.All(value => value is null || value is string str && !(ignore.Contains(str) || str is "" || str[0] is '.' or '0' or ' ' or '\n' or '#'));
+		new[] { res.English, res.Japanese }.All(value => value is null || value is string str && !(ignore.Contains(str) || str is "" || str[0] is '.' or '0' or '#'));
 
 	private static void ExtractMaps() {
 		DisplayMessage("Extracting map data...");

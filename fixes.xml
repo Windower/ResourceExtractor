@@ -1186,8 +1186,10 @@
 		<o id="530" duration="300" status="33" /> <!-- Refueling -->
 		<o id="538" duration="60" status="190" /> <!-- Memento Mori -->
 		<o id="547" duration="90" status="93" /> <!-- Cocoon -->
+		<o id="547" duration="90" status="565" /> <!-- Filamented Hold -->
 		<o id="574" duration="30" status="92" /> <!-- Feather Barrier -->
 		<o id="576" duration="90" status="2" /> <!-- Yawn -->
+		<o id="582" duration="120" status="6" /> <!-- Chaotic Eye -->
 		<o id="584" duration="60" status="2" /> <!-- Sheep Song -->
 		<o id="613" duration="180" status="93" /> <!-- Reactor Cool -->
 		<o id="614" duration="120" status="191" /> <!-- Saline Coat -->
@@ -1196,28 +1198,51 @@
 		<o id="636" duration="180" /> <!-- Warm-Up -->
 		<o id="641" status="73" /> <!-- Hysteric Barrage -->
 		<o id="642" duration="90" /> <!-- Amplification -->
+		<o id="644" duration="90" status="4" /> <!-- Mind Blast -->
 		<o id="647" duration="900" status="36" /> <!-- Zephyr Mantle -->
+		<o id="648" duration="30" status="7" /> <!-- Regurgitation -->
 		<o id="655" duration="90" status="91" /> <!-- Triumphant Roar -->
+		<o id="660" duration="90" status="565" /> <!-- Cimicine Discharge -->
 		<o id="661" duration="300" status="33" /> <!-- Animating Wail -->
 		<o id="662" duration="300" status="43" /> <!-- Battery Charge -->
 		<o id="664" duration="90" status="42" /> <!-- Regeneration -->
 		<o id="668" duration="900" status="152" /> <!-- Magic Barrier -->
+		<o id="671" duration="60" /> <!-- Auroral Drape (status="{5,6}") -->
 		<o id="674" duration="180" status="45" /> <!-- Fantod -->
 		<o id="678" duration="90" status="2" /> <!-- Dream Flower -->
 		<o id="679" duration="300" status="36" /> <!-- Occultation -->
+		<o id="682" duration="60" status="31" /> <!-- Delta Thrust -->
 		<o id="685" duration="180" status="116" /> <!-- Barrier Tusk -->
 		<o id="696" duration="180" status="486" /> <!-- O. Counterstance -->
+		<o id="699" duration="120" status="146" /> <!-- Barbed Crescent -->
 		<o id="700" duration="90" status="91" /> <!-- Nat. Meditation -->
+		<o id="703" duration="180" status="565" /> <!-- Embalming Earth -->
+		<o id="704" duration="60" status="4" /> <!-- Paralyzing Triad -->
+		<o id="705" duration="180" status="133" /> <!-- Foul Waters -->
+		<o id="708" duration="90" status="12" /> <!-- Subduction -->
 		<o id="710" duration="300" status="33" /> <!-- Erratic Flutter -->
+		<o id="716" duration="30" status="540" /> <!-- Nectarous Deluge -->
 		<o id="717" duration="120" status="149" /> <!-- Sweeping Gouge -->
+		<o id="719" duration="180" status="128" /> <!-- Searing Tempest -->
+		<o id="720" duration="3" status="28" /> <!-- Spectral Floe -->
+		<o id="722" duration="60" status="7" /> <!-- Entomb -->
+		<o id="723" duration="60" status="147" /> <!-- Saurian Slide -->
+		<o id="724" duration="60" status="135" /> <!-- Palling Salvo -->
+		<o id="726" duration="180" status="147" /> <!-- Scouring Spate -->
 		<o id="727" duration="300" status="6" /> <!-- Silent Storm -->
 		<o id="728" duration="90" status="149" overwrites="{717}" /> <!-- Tenebral Crush -->
+		<o id="736" duration="8" status="10" /> <!-- Thunderbolt -->
 		<o id="737" duration="90" status="93" /> <!-- Harden Shell -->
+		<o id="738" duration="30" status="28" /> <!-- Absolute Terror -->
+		<o id="739" duration="90" status="128" /> <!-- Gates of Hades -->
 		<o id="740" duration="60" status="149" overwrites="{717,728}" /> <!-- Tourbillion -->
 		<o id="741" duration="300" status="150" /> <!-- Pyric Bulwark -->
+		<o id="742" duration="60" /> <!-- Bilgestorm (status="{146,147,149}") -->
 		<o id="745" status="91" /> <!-- Carcharian Verve -->
+		<o id="746" duration="12" status="28" /> <!-- Blistering Roar -->
 		<o id="750" duration="180" status="604" /> <!-- Mighty Guard -->
 		<o id="751" duration="60" status="15" /> <!-- Cruel Joke -->
+		<o id="752" duration="60" status="31" /> <!-- Cesspool -->
 		<o id="768" duration="180" status="539" /> <!-- Indi-Regen -->
 		<o id="769" duration="180" status="540" /> <!-- Indi-Poison -->
 		<o id="770" duration="180" status="541" /> <!-- Indi-Refresh -->

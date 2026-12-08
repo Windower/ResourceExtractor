@@ -19,6 +19,7 @@ public record struct LuaAttribute(string Key, object Value) {
 			IDictionary dictionary => $"{{{String.Join(",", dictionary.Keys.Cast<object>().Select(key => $"{MakeKey(key)}={MakeValue(dictionary[key])}"))}}}",
 			IZeroList zlist => $"{{[0]={String.Join(",", zlist.Cast<object>().Select(MakeValue))}}}",
 			IEnumerable enumerable => $"{{{String.Join(",", enumerable.Cast<object>().Select(MakeValue))}}}",
+			null => "nil",
 			_ => FormattableString.Invariant($"{value}").ToLower(),
 		};
 }

@@ -202,7 +202,7 @@ internal class Program {
 			ParseStringTables();
 			Console.WriteLine();
 
-			LoadWeatherData(); // Zone weather patterns
+			LoadWeatherData();
 			Console.WriteLine();
 
 			PostProcess();

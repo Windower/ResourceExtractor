@@ -49,7 +49,7 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
-		["alterego_points"] = new() {
+		["alter_ego_points"] = new() {
 			[0xD983] = new() {
 				[0] = "en",
 			},
@@ -529,31 +529,18 @@ internal class Program {
 			model["job_points"].RemoveAll(jobPoint => jobPoint.Id == 0);
 
 			// Split alter ego point names/descriptions and filter garbage values
-			using var alterEgoStream = File.OpenRead(GetPath(0x0061));
-			using var alterEgoReader = new BinaryReader(alterEgoStream);
-			foreach (var alterEgoPoint in model["alterego_points"]) {
-				// The first 16 entries contain the category names
-				if (alterEgoPoint.Id < 0x10 || alterEgoPoint.English.StartsWith("サブカテゴリ")) {
-					alterEgoPoint.Id = 0;
-					continue;
-				}
-
-				// Uneven entries contain the descriptions for the previous entry
-				if (alterEgoPoint.Id % 2 != 1) {
-					alterEgoStream.Position = alterEgoPoint.Id / 2 * 4;
-					alterEgoReader.ReadInt16();
-					alterEgoReader.ReadByte();
-					alterEgoPoint["max_level"] = alterEgoReader.ReadByte();
-					continue;
-				}
-
-				model["alterego_points"][alterEgoPoint.Id - 1]["endesc"] = alterEgoPoint.English;
-				model["alterego_points"][alterEgoPoint.Id - 1]["jadesc"] = alterEgoPoint.Japanese;
-
-				alterEgoPoint.Id = 0;
-			}
-
-			model["alterego_points"].RemoveAll(alterEgoPoint => alterEgoPoint.Id == 0);
+			var alterEgoData = File.ReadAllBytes(GetPath(0x0061)).Chunk(4).Select(bytes => bytes[3]).ToArray();
+			model["alter_ego_points"] = [.. model["alter_ego_points"]
+				.Chunk(2)
+				.Skip(8)
+				.Where(chunk => !chunk[0].English.StartsWith("サブカテゴリ"))
+				.Select(chunk => new ModelObject(chunk[0].Id / 2) {
+					English = chunk[0].English,
+					Japanese = chunk[0].Japanese,
+					["endesc"] = chunk[1].English,
+					["jadesc"] = chunk[1].Japanese,
+					["max_level"] = alterEgoData[chunk[0].Id / 2],
+				})];
 
 			foreach (var mount in model["mounts"]) {
 				mount["prefix"] = "/mount";

@@ -50,6 +50,14 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
+		["alter_ego_points"] = new() {
+			[0xD983] = new() {
+				[0] = "en",
+			},
+			[0xD90B] = new() {
+				[0] = "ja",
+			},
+		},
 		["augments"] = new() {
 			[0xD98C] = new() {
 				[0] = "en",
@@ -526,6 +534,20 @@ internal class Program {
 			}
 
 			model["job_points"].RemoveAll(jobPoint => jobPoint.Id == 0);
+
+			// Split alter ego point names/descriptions and filter garbage values
+			var alterEgoData = File.ReadAllBytes(GetPath(0x0061)).Chunk(4).Select(bytes => bytes[3]).ToArray();
+			model["alter_ego_points"] = [.. model["alter_ego_points"]
+				.Chunk(2)
+				.Skip(8)
+				.Where(chunk => !chunk[0].English.StartsWith("サブカテゴリ"))
+				.Select(chunk => new ModelObject(chunk[0].Id / 2) {
+					English = chunk[0].English,
+					Japanese = chunk[0].Japanese,
+					["endesc"] = chunk[1].English,
+					["jadesc"] = chunk[1].Japanese,
+					["max_level"] = alterEgoData[chunk[0].Id / 2],
+				})];
 
 			foreach (var mount in model["mounts"]) {
 				mount["prefix"] = "/mount";

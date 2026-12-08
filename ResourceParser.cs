@@ -448,13 +448,17 @@ public static class ResourceParser {
 		reader.ReadBytes(0x02);
 		item["jobs"] = reader.ReadUInt32();
 
-		reader.ReadBytes(0x04); // Unknown 18 - 1B
+		var superior_level = reader.ReadByte();
+		if (superior_level > 0) {
+			item["superior_level"] = superior_level;
+		}
+		reader.ReadBytes(0x03); // Unknown 1D - 1F
 		item["damage"] = reader.ReadUInt16();
 		item["delay"] = reader.ReadInt16();
 		reader.ReadBytes(0x02); // Weapon DPS
 		item["skill"] = reader.ReadByte();
 
-		reader.ReadBytes(0x05); // Unknown 23 - 27, POLUtils claims that 0x23 is jug size, but seems incorrect
+		reader.ReadBytes(0x05); // Unknown 27 - 2B, POLUtils claims that 0x27 is jug size, but seems incorrect
 		var max_charges = reader.ReadByte();
 		if (max_charges > 0) {
 			item["max_charges"] = max_charges;
@@ -471,13 +475,13 @@ public static class ResourceParser {
 		if (recast_delay > 0) {
 			item["recast_delay"] = recast_delay;
 		}
-		reader.ReadBytes(0x02); // Unknown 30 - 31
+		reader.ReadBytes(0x02); // Unknown 34 - 35
 		var item_level = reader.ReadByte();
 		if (item_level > 0) {
 			item["item_level"] = item_level;
 		}
 
-		reader.ReadBytes(0x05); // Unknown 33 - 37
+		reader.ReadBytes(0x05); // Unknown 37 - 3B
 
 		item["category"] = "Weapon";
 	}

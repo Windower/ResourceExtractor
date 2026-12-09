@@ -1186,7 +1186,7 @@
 		<o id="530" duration="300" status="33" /> <!-- Refueling -->
 		<o id="538" duration="60" status="190" /> <!-- Memento Mori -->
 		<o id="547" duration="90" status="93" /> <!-- Cocoon -->
-		<o id="547" duration="90" status="565" /> <!-- Filamented Hold -->
+		<o id="548" duration="90" status="565" /> <!-- Filamented Hold -->
 		<o id="574" duration="30" status="92" /> <!-- Feather Barrier -->
 		<o id="576" duration="90" status="2" /> <!-- Yawn -->
 		<o id="582" duration="120" status="6" /> <!-- Chaotic Eye -->
@@ -1638,20 +1638,6 @@
 		<o id="22" jas="剣" />
 		<o id="23" en="Monipulator" ens="MON" ja="モンストロス" jas="MON" />
 	</jobs>
-	<moon_phases>
-		<o id="0" en="New Moon" ja="新月" />
-		<o id="1" en="Waxing Crescent" ja="三日月" />
-		<o id="2" en="Waxing Crescent" ja="七日月" />
-		<o id="3" en="First Quarter Moon" ja="上弦の月" />
-		<o id="4" en="Waxing Gibbous" ja="十日夜" />
-		<o id="5" en="Waxing Gibbous" ja="十三夜" />
-		<o id="6" en="Full Moon" ja="満月" />
-		<o id="7" en="Waning Gibbous" ja="十六夜" />
-		<o id="8" en="Waning Gibbous" ja="居待月" />
-		<o id="9" en="Last Quarter Moon" ja="下弦の月" />
-		<o id="10" en="Waning Crescent" ja="二十日余月" />
-		<o id="11" en="Waning Crescent" ja="二十六夜" />
-	</moon_phases>
 	<servers>
 		<o id="2" en="Undine" />
 		<o id="4" en="Bahamut" />

@@ -177,6 +177,15 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
+		["weather"] = new() {
+			[0xD969] = new() {
+				[0] = "en",
+				[1] = "enl",
+			},
+			[0xD8F1] = new() {
+				[0] = "ja",
+			},
+		},
 		["zones"] = new() {
 			[0xD8A9] = new() {
 				[0] = "en",

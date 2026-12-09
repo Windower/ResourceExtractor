@@ -130,6 +130,14 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
+		["moon_phases"] = new() {
+			[0xD96C] = new() {
+				[0] = "en",
+			},
+			[0xD8F4] = new() {
+				[0] = "ja",
+			},
+		},
 		["mounts"] = new() {
 			[0xD981] = new() {
 				[0] = "en",

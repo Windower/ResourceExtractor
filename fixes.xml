@@ -1006,7 +1006,7 @@
 		<o id="283" duration="230" status="186" /> <!-- Ionohelix -->
 		<o id="284" duration="230" status="186" /> <!-- Noctohelix -->
 		<o id="285" duration="230" status="186" /> <!-- Luminohelix -->
-		<o id="286" duration="120" status="21" /> <!-- Addle -->
+		<o id="286" status="21" /> <!-- Addle -->
 		<o id="287" status="407" /> <!-- Klimaform -->
 		<o id="308" status="289" /> <!-- Animus Augeo -->
 		<o id="309" status="171" /> <!-- Animus Minuo -->
@@ -1044,17 +1044,17 @@
 		<o id="363" unlearnable="true" /> <!-- Sleepga -->
 		<o id="364" unlearnable="true" /> <!-- Sleepga II -->
 		<o id="365" status="7" /> <!-- Breakga -->
-		<o id="366" duration="30" status="7" unlearnable="true" /> <!-- Graviga -->
-		<o id="368" duration="60" status="192" /> <!-- Foe Requiem -->
-		<o id="369" duration="120" status="192" overwrites="{368}" /> <!-- Foe Requiem II -->
-		<o id="370" duration="120" status="192" overwrites="{368,369}" /> <!-- Foe Requiem III -->
-		<o id="371" duration="120" status="192" overwrites="{368,369,370}" /> <!-- Foe Requiem IV -->
-		<o id="372" duration="120" status="192" overwrites="{368,369,370,371}" /> <!-- Foe Requiem V -->
-		<o id="373" duration="120" status="192" overwrites="{368,369,370,371,372}" /> <!-- Foe Requiem VI -->
-		<o id="374" duration="120" status="192" overwrites="{368,369,370,371,372,373}" /> <!-- Foe Requiem VII -->
-		<o id="375" duration="120" status="192" overwrites="{368,369,370,371,372,373,374}" unlearnable="true" /> <!-- Foe Requiem VIII -->
-		<o id="376" duration="45" status="2" /> <!-- Horde Lullaby -->
-		<o id="377" duration="90" status="2" overwrites="{376,463}" /> <!-- Horde Lullaby II -->
+		<o id="366" status="7" unlearnable="true" /> <!-- Graviga -->
+		<o id="368" status="192" /> <!-- Foe Requiem -->
+		<o id="369" status="192" overwrites="{368}" /> <!-- Foe Requiem II -->
+		<o id="370" status="192" overwrites="{368,369}" /> <!-- Foe Requiem III -->
+		<o id="371" status="192" overwrites="{368,369,370}" /> <!-- Foe Requiem IV -->
+		<o id="372" status="192" overwrites="{368,369,370,371}" /> <!-- Foe Requiem V -->
+		<o id="373" status="192" overwrites="{368,369,370,371,372}" /> <!-- Foe Requiem VI -->
+		<o id="374" status="192" overwrites="{368,369,370,371,372,373}" /> <!-- Foe Requiem VII -->
+		<o id="375" status="192" overwrites="{368,369,370,371,372,373,374}" unlearnable="true" /> <!-- Foe Requiem VIII -->
+		<o id="376" status="2" /> <!-- Horde Lullaby -->
+		<o id="377" status="2" overwrites="{376,463}" /> <!-- Horde Lullaby II -->
 		<o id="378" duration="120" status="195" /> <!-- Army's Paeon -->
 		<o id="379" duration="120" status="195" /> <!-- Army's Paeon II -->
 		<o id="380" duration="120" status="195" /> <!-- Army's Paeon III -->
@@ -1139,7 +1139,7 @@
 		<o id="459" status="217" /> <!-- Water Threnody -->
 		<o id="460" status="217" /> <!-- Light Threnody -->
 		<o id="461" status="217" /> <!-- Dark Threnody -->
-		<o id="463" duration="45" status="2" /> <!-- Foe Lullaby -->
+		<o id="463" status="2" /> <!-- Foe Lullaby -->
 		<o id="464" duration="120" status="218" /> <!-- Goddess's Hymnus -->
 		<o id="465" duration="120" status="219" overwrites="{465,467}" /> <!-- Chocobo Mazurka -->
 		<o id="466" status="14" /> <!-- Maiden's Virelai -->
@@ -1147,7 +1147,7 @@
 		<o id="468" duration="120" status="220" /> <!-- Foe Sirvente -->
 		<o id="469" duration="120" status="221" /> <!-- Adventurer's Dirge -->
 		<o id="470" duration="120" status="222" /> <!-- Sentinel's Scherzo -->
-		<o id="471" duration="90" status="2" overwrites="{376,463}" /> <!-- Foe Lullaby II -->
+		<o id="471" status="2" overwrites="{376,463}" /> <!-- Foe Lullaby II -->
 		<o id="472" status="223" /> <!-- Pining Nocturne -->
 		<o id="473" status="43" /> <!-- Refresh II -->
 		<o id="476" status="289" /> <!-- Crusade -->

@@ -862,92 +862,92 @@
 		<o id="40" unlearnable="true" /> <!-- Banishga III -->
 		<o id="41" unlearnable="true" /> <!-- Banishga IV -->
 		<o id="42" unlearnable="true" /> <!-- Banishga V -->
-		<o id="43" duration="1800" status="40" /> <!-- Protect -->
-		<o id="44" duration="1800" status="40" overwrites="{43}" /> <!-- Protect II -->
-		<o id="45" duration="1800" status="40" overwrites="{43,44}" /> <!-- Protect III -->
-		<o id="46" duration="1800" status="40" overwrites="{43,44,45}" /> <!-- Protect IV -->
-		<o id="47" duration="1800" status="40" overwrites="{43,44,45,46}" /> <!-- Protect V -->
-		<o id="48" duration="1800" status="41" /> <!-- Shell -->
-		<o id="49" duration="1800" status="41" overwrites="{48}" /> <!-- Shell II -->
-		<o id="50" duration="1800" status="41" overwrites="{48,49}" /> <!-- Shell III -->
-		<o id="51" duration="1800" status="41" overwrites="{48,49,50}" /> <!-- Shell IV -->
-		<o id="52" duration="1800" status="41" overwrites="{48,49,50,51}" /> <!-- Shell V -->
-		<o id="53" duration="300" status="36" /> <!-- Blink -->
-		<o id="54" duration="300" status="37" /> <!-- Stoneskin -->
-		<o id="55" duration="600" status="39" /> <!-- Aquaveil -->
-		<o id="56" duration="180" status="13" /> <!-- Slow -->
-		<o id="57" duration="180" status="33" overwrites="{845}" /> <!-- Haste -->
-		<o id="58" duration="120" status="4" /> <!-- Paralyze -->
-		<o id="59" duration="120" status="6" /> <!-- Silence -->
-		<o id="60" duration="480" status="100" overwrites="{61,62,63,64,65}" /> <!-- Barfire -->
-		<o id="61" duration="480" status="101" overwrites="{60,62,63,64,65}" /> <!-- Barblizzard -->
-		<o id="62" duration="480" status="102" overwrites="{60,61,63,64,65}" /> <!-- Baraero -->
-		<o id="63" duration="480" status="103" overwrites="{60,61,62,64,65}" /> <!-- Barstone -->
-		<o id="64" duration="480" status="104" overwrites="{60,61,62,63,65}" /> <!-- Barthunder -->
-		<o id="65" duration="480" status="105" overwrites="{60,61,62,63,64}" /> <!-- Barwater -->
-		<o id="66" duration="480" status="100" overwrites="{67,68,69,70,71}" /> <!-- Barfira -->
-		<o id="67" duration="480" status="101" overwrites="{66,68,69,70,71}" /> <!-- Barblizzara -->
-		<o id="68" duration="480" status="102" overwrites="{66,67,69,70,71}" /> <!-- Baraera -->
-		<o id="69" duration="480" status="103" overwrites="{66,67,68,70,71}" /> <!-- Barstonra -->
-		<o id="70" duration="480" status="104" overwrites="{66,67,68,69,71}" /> <!-- Barthundra -->
-		<o id="71" duration="480" status="105" overwrites="{66,67,68,69,70}" /> <!-- Barwatera -->
-		<o id="72" duration="480" status="106" /> <!-- Barsleep -->
-		<o id="73" duration="480" status="107" /> <!-- Barpoison -->
-		<o id="74" duration="480" status="108" /> <!-- Barparalyze -->
-		<o id="75" duration="480" status="109" /> <!-- Barblind -->
-		<o id="76" duration="480" status="110" /> <!-- Barsilence -->
-		<o id="77" duration="480" status="111" /> <!-- Barpetrify -->
-		<o id="78" duration="480" status="112" /> <!-- Barvirus -->
-		<o id="79" duration="180" status="13" overwrites="{56,344,345,346}" /> <!-- Slow II -->
-		<o id="80" duration="120" status="4" overwrites="{58,341,342,343}" /> <!-- Paralyze II -->
-		<o id="84" duration="480" status="286" /> <!-- Baramnesia -->
-		<o id="85" duration="480" status="286" /> <!-- Baramnesra -->
-		<o id="86" duration="480" status="106" /> <!-- Barsleepra -->
-		<o id="87" duration="480" status="107" /> <!-- Barpoisonra -->
-		<o id="88" duration="480" status="108" /> <!-- Barparalyzra -->
-		<o id="89" duration="480" status="109" /> <!-- Barblindra -->
-		<o id="90" duration="480" status="110" /> <!-- Barsilencera -->
-		<o id="91" duration="480" status="111" /> <!-- Barpetra -->
-		<o id="92" duration="480" status="112" /> <!-- Barvira -->
-		<o id="96" duration="180" status="275" /> <!-- Auspice -->
-		<o id="97" duration="60" status="403" /> <!-- Reprisal -->
-		<o id="98" duration="90" status="2" overwrites="{253}" /> <!-- Repose -->
-		<o id="99" duration="180" status="181" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Sandstorm -->
-		<o id="100" duration="180" status="94" overwrites="{100,101,102,103,104,105}" /> <!-- Enfire -->
-		<o id="101" duration="180" status="95" overwrites="{100,101,102,103,104,105}" /> <!-- Enblizzard -->
-		<o id="102" duration="180" status="96" overwrites="{100,101,102,103,104,105}" /> <!-- Enaero -->
-		<o id="103" duration="180" status="97" overwrites="{100,101,102,103,104,105}" /> <!-- Enstone -->
-		<o id="104" duration="180" status="98" overwrites="{100,101,102,103,104,105}" /> <!-- Enthunder -->
-		<o id="105" duration="180" status="99" overwrites="{100,101,102,103,104,105}" /> <!-- Enwater -->
-		<o id="106" duration="180" status="116" /> <!-- Phalanx -->
-		<o id="107" duration="240" status="116" /> <!-- Phalanx II -->
-		<o id="108" duration="75" status="42" /> <!-- Regen -->
-		<o id="109" duration="150" status="43" /> <!-- Refresh -->
-		<o id="110" duration="60" status="42" /> <!-- Regen II -->
-		<o id="111" duration="60" status="42" /> <!-- Regen III -->
-		<o id="113" duration="180" status="183" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Rainstorm -->
-		<o id="114" duration="180" status="180" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Windstorm -->
-		<o id="115" duration="180" status="178" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Firestorm -->
-		<o id="116" duration="180" status="179" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Hailstorm -->
-		<o id="117" duration="180" status="182" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Thunderstorm -->
-		<o id="118" duration="180" status="185" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Voidstorm -->
-		<o id="119" duration="180" status="184" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Aurorastorm -->
-		<o id="125" duration="1800" status="40" /> <!-- Protectra -->
-		<o id="126" duration="1800" status="40" overwrites="{125}"/> <!-- Protectra II -->
-		<o id="127" duration="1800" status="40" overwrites="{125,126}"/> <!-- Protectra III -->
-		<o id="128" duration="1800" status="40" overwrites="{125,126,127}" /> <!-- Protectra IV -->
-		<o id="129" duration="1800" status="40" overwrites="{125,126,127,128}"/> <!-- Protectra V -->
-		<o id="130" duration="1800" status="41" /> <!-- Shellra -->
-		<o id="131" duration="1800" status="41" overwrites="{130}"/> <!-- Shellra II -->
-		<o id="132" duration="1800" status="41" overwrites="{130,131}"/> <!-- Shellra III -->
-		<o id="133" duration="1800" status="41" overwrites="{130,131,132}"/> <!-- Shellra IV -->
-		<o id="134" duration="1800" status="41" overwrites="{130,131,132,133}"/> <!-- Shellra V -->
-		<o id="135" duration="3600" status="113" /> <!-- Reraise -->
+		<o id="43" status="40" /> <!-- Protect -->
+		<o id="44" status="40" overwrites="{43}" /> <!-- Protect II -->
+		<o id="45" status="40" overwrites="{43,44}" /> <!-- Protect III -->
+		<o id="46" status="40" overwrites="{43,44,45}" /> <!-- Protect IV -->
+		<o id="47" status="40" overwrites="{43,44,45,46}" /> <!-- Protect V -->
+		<o id="48" status="41" /> <!-- Shell -->
+		<o id="49" status="41" overwrites="{48}" /> <!-- Shell II -->
+		<o id="50" status="41" overwrites="{48,49}" /> <!-- Shell III -->
+		<o id="51" status="41" overwrites="{48,49,50}" /> <!-- Shell IV -->
+		<o id="52" status="41" overwrites="{48,49,50,51}" /> <!-- Shell V -->
+		<o id="53" status="36" /> <!-- Blink -->
+		<o id="54" status="37" /> <!-- Stoneskin -->
+		<o id="55" status="39" /> <!-- Aquaveil -->
+		<o id="56" status="13" /> <!-- Slow -->
+		<o id="57" status="33" overwrites="{845}" /> <!-- Haste -->
+		<o id="58" status="4" /> <!-- Paralyze -->
+		<o id="59" status="6" /> <!-- Silence -->
+		<o id="60" status="100" overwrites="{61,62,63,64,65}" /> <!-- Barfire -->
+		<o id="61" status="101" overwrites="{60,62,63,64,65}" /> <!-- Barblizzard -->
+		<o id="62" status="102" overwrites="{60,61,63,64,65}" /> <!-- Baraero -->
+		<o id="63" status="103" overwrites="{60,61,62,64,65}" /> <!-- Barstone -->
+		<o id="64" status="104" overwrites="{60,61,62,63,65}" /> <!-- Barthunder -->
+		<o id="65" status="105" overwrites="{60,61,62,63,64}" /> <!-- Barwater -->
+		<o id="66" status="100" overwrites="{67,68,69,70,71}" /> <!-- Barfira -->
+		<o id="67" status="101" overwrites="{66,68,69,70,71}" /> <!-- Barblizzara -->
+		<o id="68" status="102" overwrites="{66,67,69,70,71}" /> <!-- Baraera -->
+		<o id="69" status="103" overwrites="{66,67,68,70,71}" /> <!-- Barstonra -->
+		<o id="70" status="104" overwrites="{66,67,68,69,71}" /> <!-- Barthundra -->
+		<o id="71" status="105" overwrites="{66,67,68,69,70}" /> <!-- Barwatera -->
+		<o id="72" status="106" /> <!-- Barsleep -->
+		<o id="73" status="107" /> <!-- Barpoison -->
+		<o id="74" status="108" /> <!-- Barparalyze -->
+		<o id="75" status="109" /> <!-- Barblind -->
+		<o id="76" status="110" /> <!-- Barsilence -->
+		<o id="77" status="111" /> <!-- Barpetrify -->
+		<o id="78" status="112" /> <!-- Barvirus -->
+		<o id="79" status="13" overwrites="{56,344,345,346}" /> <!-- Slow II -->
+		<o id="80" status="4" overwrites="{58,341,342,343}" /> <!-- Paralyze II -->
+		<o id="84" status="286" /> <!-- Baramnesia -->
+		<o id="85" status="286" /> <!-- Baramnesra -->
+		<o id="86" status="106" /> <!-- Barsleepra -->
+		<o id="87" status="107" /> <!-- Barpoisonra -->
+		<o id="88" status="108" /> <!-- Barparalyzra -->
+		<o id="89" status="109" /> <!-- Barblindra -->
+		<o id="90" status="110" /> <!-- Barsilencera -->
+		<o id="91" status="111" /> <!-- Barpetra -->
+		<o id="92" status="112" /> <!-- Barvira -->
+		<o id="96" status="275" /> <!-- Auspice -->
+		<o id="97" status="403" /> <!-- Reprisal -->
+		<o id="98" status="2" overwrites="{253}" /> <!-- Repose -->
+		<o id="99" status="181" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Sandstorm -->
+		<o id="100" status="94" overwrites="{100,101,102,103,104,105}" /> <!-- Enfire -->
+		<o id="101" status="95" overwrites="{100,101,102,103,104,105}" /> <!-- Enblizzard -->
+		<o id="102" status="96" overwrites="{100,101,102,103,104,105}" /> <!-- Enaero -->
+		<o id="103" status="97" overwrites="{100,101,102,103,104,105}" /> <!-- Enstone -->
+		<o id="104" status="98" overwrites="{100,101,102,103,104,105}" /> <!-- Enthunder -->
+		<o id="105" status="99" overwrites="{100,101,102,103,104,105}" /> <!-- Enwater -->
+		<o id="106" status="116" /> <!-- Phalanx -->
+		<o id="107" status="116" /> <!-- Phalanx II -->
+		<o id="108" status="42" /> <!-- Regen -->
+		<o id="109" status="43" /> <!-- Refresh -->
+		<o id="110" status="42" /> <!-- Regen II -->
+		<o id="111" status="42" /> <!-- Regen III -->
+		<o id="113" status="183" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Rainstorm -->
+		<o id="114" status="180" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Windstorm -->
+		<o id="115" status="178" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Firestorm -->
+		<o id="116" status="179" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Hailstorm -->
+		<o id="117" status="182" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Thunderstorm -->
+		<o id="118" status="185" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Voidstorm -->
+		<o id="119" status="184" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Aurorastorm -->
+		<o id="125" status="40" /> <!-- Protectra -->
+		<o id="126" status="40" overwrites="{125}"/> <!-- Protectra II -->
+		<o id="127" status="40" overwrites="{125,126}"/> <!-- Protectra III -->
+		<o id="128" status="40" overwrites="{125,126,127}" /> <!-- Protectra IV -->
+		<o id="129" status="40" overwrites="{125,126,127,128}"/> <!-- Protectra V -->
+		<o id="130" status="41" /> <!-- Shellra -->
+		<o id="131" status="41" overwrites="{130}"/> <!-- Shellra II -->
+		<o id="132" status="41" overwrites="{130,131}"/> <!-- Shellra III -->
+		<o id="133" status="41" overwrites="{130,131,132}"/> <!-- Shellra IV -->
+		<o id="134" status="41" overwrites="{130,131,132,133}"/> <!-- Shellra V -->
+		<o id="135" status="113" /> <!-- Reraise -->
 		<o id="136" status="69" /> <!-- Invisible -->
 		<o id="137" status="71" /> <!-- Sneak -->
 		<o id="138" status="70" /> <!-- Deodorize -->
-		<o id="141" duration="3600" status="113" /> <!-- Reraise II -->
-		<o id="142" duration="3600" status="113" /> <!-- Reraise III -->
+		<o id="141" status="113" /> <!-- Reraise II -->
+		<o id="142" status="113" /> <!-- Reraise III -->
 		<o id="177" unlearnable="true" /> <!-- Firaga IV -->
 		<o id="178" unlearnable="true" /> <!-- Firaga V -->
 		<o id="182" unlearnable="true" /> <!-- Blizzaga IV -->
@@ -960,10 +960,10 @@
 		<o id="198" unlearnable="true" /> <!-- Thundaga V -->
 		<o id="202" unlearnable="true" /> <!-- Waterga IV -->
 		<o id="203" unlearnable="true" /> <!-- Waterga V -->
-		<o id="216" duration="120" status="12" /> <!-- Gravity -->
-		<o id="217" duration="120" status="12" overwrites="{216}" /> <!-- Gravity II -->
-		<o id="220" duration="90" status="3" /> <!-- Poison -->
-		<o id="221" duration="120" status="3" overwrites="{220,350,351,352}" /> <!-- Poison II -->
+		<o id="216" status="12" /> <!-- Gravity -->
+		<o id="217" status="12" overwrites="{216}" /> <!-- Gravity II -->
+		<o id="220" status="3" /> <!-- Poison -->
+		<o id="221" status="3" overwrites="{220,350,351,352}" /> <!-- Poison II -->
 		<o id="222" unlearnable="true" status="3" overwrites="{220,221,350,351,352}" /> <!-- Poison III -->
 		<o id="223" unlearnable="true" status="3" overwrites="{220,221,222,350,351,352}" /> <!-- Poison IV -->
 		<o id="224" unlearnable="true" status="3" overwrites="{220,221,222,223,350,351,352}" /> <!-- Poison V -->
@@ -976,28 +976,28 @@
 		<o id="232" duration="30" status="135" overwrites="{23,24,25,230,231}" /> <!-- Bio III -->
 		<o id="233" unlearnable="true" duration="30" status="135" overwrites="{23,24,25,230,231,232}" /> <!-- Bio IV -->
 		<o id="234" unlearnable="true" duration="30" status="135" overwrites="{23,24,25,230,231,232,233}" /> <!-- Bio V -->
-		<o id="235" duration="90" status="128" overwrites="{236}" /> <!-- Burn -->
-		<o id="236" duration="90" status="129" overwrites="{237}" /> <!-- Frost -->
-		<o id="237" duration="90" status="130" overwrites="{238}" /> <!-- Choke -->
-		<o id="238" duration="90" status="131" overwrites="{239}" /> <!-- Rasp -->
-		<o id="239" duration="90" status="132" overwrites="{240}" /> <!-- Shock -->
-		<o id="240" duration="90" status="133" overwrites="{235}" /> <!-- Drown -->
+		<o id="235" status="128" overwrites="{236}" /> <!-- Burn -->
+		<o id="236" status="129" overwrites="{237}" /> <!-- Frost -->
+		<o id="237" status="130" overwrites="{238}" /> <!-- Choke -->
+		<o id="238" status="131" overwrites="{239}" /> <!-- Rasp -->
+		<o id="239" status="132" overwrites="{240}" /> <!-- Shock -->
+		<o id="240" status="133" overwrites="{235}" /> <!-- Drown -->
 		<o id="244" unlearnable="true" /> <!-- Meteor II -->
-		<o id="249" duration="180" status="34" /> <!-- Blaze Spikes -->
-		<o id="250" duration="180" status="35" /> <!-- Ice Spikes -->
-		<o id="251" duration="180" status="38" /> <!-- Shock Spikes -->
-		<o id="253" duration="60" status="2" /> <!-- Sleep -->
-		<o id="254" duration="180" status="5" /> <!-- Blind -->
-		<o id="255" duration="30" status="7" /> <!-- Break -->
+		<o id="249" status="34" /> <!-- Blaze Spikes -->
+		<o id="250" status="35" /> <!-- Ice Spikes -->
+		<o id="251" status="38" /> <!-- Shock Spikes -->
+		<o id="253" status="2" /> <!-- Sleep -->
+		<o id="254" status="5" /> <!-- Blind -->
+		<o id="255" status="7" /> <!-- Break -->
 		<o id="256" unlearnable="true" /> <!-- Virus -->
 		<o id="257" status="9" unlearnable="true" /> <!-- Curse -->
-		<o id="258" duration="60" status="11" /> <!-- Bind -->
-		<o id="259" duration="90" status="2" overwrites="{253,273}" /> <!-- Sleep II -->
+		<o id="258" status="11" /> <!-- Bind -->
+		<o id="259" status="2" overwrites="{253,273}" /> <!-- Sleep II -->
 		<o id="265" unlearnable="true" /> <!-- Tractor II -->
-		<o id="273" duration="60" status="2" /> <!-- Sleepga -->
-		<o id="274" duration="90" status="2" overwrites="{253,273}" /> <!-- Sleepga II -->
-		<o id="276" duration="180" status="5" overwrites="{254,347,348,349}" /> <!-- Blind II -->
-		<o id="277" duration="180" status="173" /> <!-- Dread Spikes -->
+		<o id="273" status="2" /> <!-- Sleepga -->
+		<o id="274" status="2" overwrites="{253,273}" /> <!-- Sleepga II -->
+		<o id="276" status="5" overwrites="{254,347,348,349}" /> <!-- Blind II -->
+		<o id="277" status="173" /> <!-- Dread Spikes -->
 		<o id="278" duration="230" status="186" /> <!-- Geohelix -->
 		<o id="279" duration="230" status="186" /> <!-- Hydrohelix -->
 		<o id="280" duration="230" status="186" /> <!-- Anemohelix -->
@@ -1007,22 +1007,19 @@
 		<o id="284" duration="230" status="186" /> <!-- Noctohelix -->
 		<o id="285" duration="230" status="186" /> <!-- Luminohelix -->
 		<o id="286" duration="120" status="21" /> <!-- Addle -->
-		<o id="287" duration="300" status="407" /> <!-- Klimaform -->
-		<o id="308" duration="180" status="289" /> <!-- Animus Augeo -->
-		<o id="309" duration="180" status="171" /> <!-- Animus Minuo -->
-		<o id="310" duration="180" status="274" /> <!-- Enlight -->
-		<o id="311" duration="180" status="288" /> <!-- Endark -->
-		<o id="312" duration="180" status="277" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enfire II -->
-		<o id="313" duration="180" status="278" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enblizzard II -->
-		<o id="314" duration="180" status="279" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enaero II -->
-		<o id="315" duration="180" status="280" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enstone II -->
-		<o id="316" duration="180" status="281" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enthunder II -->
-		<o id="317" duration="180" status="282" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enwater II -->
-		<o id="318" duration="420" status="71" /> <!-- Monomi: Ichi -->
-		<o id="319" duration="120" status="147" /> <!-- Aisha: Ichi -->
-		<o id="338" duration="900" /> <!-- Utsusemi: Ichi -->
-		<o id="339" duration="900" /> <!-- Utsusemi: Ni -->
-		<o id="340" duration="900" /> <!-- Utsusemi: San -->
+		<o id="287" status="407" /> <!-- Klimaform -->
+		<o id="308" status="289" /> <!-- Animus Augeo -->
+		<o id="309" status="171" /> <!-- Animus Minuo -->
+		<o id="310" status="274" /> <!-- Enlight -->
+		<o id="311" status="288" /> <!-- Endark -->
+		<o id="312" status="277" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enfire II -->
+		<o id="313" status="278" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enblizzard II -->
+		<o id="314" status="279" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enaero II -->
+		<o id="315" status="280" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enstone II -->
+		<o id="316" status="281" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enthunder II -->
+		<o id="317" status="282" overwrites="{100,101,102,103,104,105,312,313,314,315,316,317}" /> <!-- Enwater II -->
+		<o id="318" status="71" /> <!-- Monomi: Ichi -->
+		<o id="319" status="147" /> <!-- Aisha: Ichi -->
 		<o id="341" status="4" /> <!-- Jubaku: Ichi -->
 		<o id="342" status="4" overwrites="{341}" unlearnable="true" /> <!-- Jubaku: Ni -->
 		<o id="343" status="4" overwrites="{341,342}" unlearnable="true" /> <!-- Jubaku: San -->
@@ -1035,8 +1032,8 @@
 		<o id="350" status="3" /> <!-- Dokumori: Ichi -->
 		<o id="351" status="3" overwrites="{350}" unlearnable="true" /> <!-- Dokumori: Ni -->
 		<o id="352" status="3" overwrites="{350,351}" unlearnable="true" /> <!-- Dokumori: San -->
-		<o id="353" duration="420" status="69" /> <!-- Tonko: Ichi -->
-		<o id="354" duration="600" status="69" /> <!-- Tonko: Ni -->
+		<o id="353" status="69" /> <!-- Tonko: Ichi -->
+		<o id="354" status="69" /> <!-- Tonko: Ni -->
 		<o id="356" unlearnable="true" /> <!-- Paralyga -->
 		<o id="357" unlearnable="true" /> <!-- Slowga -->
 		<o id="358" unlearnable="true" /> <!-- Hastega -->
@@ -1046,7 +1043,7 @@
 		<o id="362" unlearnable="true" /> <!-- Bindga -->
 		<o id="363" unlearnable="true" /> <!-- Sleepga -->
 		<o id="364" unlearnable="true" /> <!-- Sleepga II -->
-		<o id="365" duration="30" status="7" /> <!-- Breakga -->
+		<o id="365" status="7" /> <!-- Breakga -->
 		<o id="366" duration="30" status="7" unlearnable="true" /> <!-- Graviga -->
 		<o id="368" duration="60" status="192" /> <!-- Foe Requiem -->
 		<o id="369" duration="120" status="192" overwrites="{368}" /> <!-- Foe Requiem II -->
@@ -1101,9 +1098,9 @@
 		<o id="418" duration="120" status="213" /> <!-- Protected Aria -->
 		<o id="419" duration="120" status="214" /> <!-- Advancing March -->
 		<o id="420" duration="120" status="214" /> <!-- Victory March -->
-		<o id="421" duration="120" status="194" /> <!-- Battlefield Elegy -->
-		<o id="422" duration="180" status="194" overwrites="{421}" /> <!-- Carnage Elegy -->
-		<o id="423" duration="240" status="194" overwrites="{421,422}" unlearnable="true" /> <!-- Massacre Elegy -->
+		<o id="421" status="194" /> <!-- Battlefield Elegy -->
+		<o id="422" status="194" overwrites="{421}" /> <!-- Carnage Elegy -->
+		<o id="423" status="194" overwrites="{421,422}" unlearnable="true" /> <!-- Massacre Elegy -->
 		<o id="424" duration="120" status="215" /> <!-- Sinewy Etude -->
 		<o id="425" duration="120" status="215" /> <!-- Dextrous Etude -->
 		<o id="426" duration="120" status="215" /> <!-- Vivacious Etude -->
@@ -1134,53 +1131,53 @@
 		<o id="451" duration="120" status="216" /> <!-- Water Carol II -->
 		<o id="452" duration="120" status="216" /> <!-- Light Carol II -->
 		<o id="453" duration="120" status="216" /> <!-- Dark Carol II -->
-		<o id="454" duration="60" status="217" /> <!-- Fire Threnody -->
-		<o id="455" duration="60" status="217" /> <!-- Ice Threnody -->
-		<o id="456" duration="60" status="217" /> <!-- Wind Threnody -->
-		<o id="457" duration="60" status="217" /> <!-- Earth Threnody -->
-		<o id="458" duration="60" status="217" /> <!-- Ltng. Threnody -->
-		<o id="459" duration="60" status="217" /> <!-- Water Threnody -->
-		<o id="460" duration="60" status="217" /> <!-- Light Threnody -->
-		<o id="461" duration="60" status="217" /> <!-- Dark Threnody -->
+		<o id="454" status="217" /> <!-- Fire Threnody -->
+		<o id="455" status="217" /> <!-- Ice Threnody -->
+		<o id="456" status="217" /> <!-- Wind Threnody -->
+		<o id="457" status="217" /> <!-- Earth Threnody -->
+		<o id="458" status="217" /> <!-- Ltng. Threnody -->
+		<o id="459" status="217" /> <!-- Water Threnody -->
+		<o id="460" status="217" /> <!-- Light Threnody -->
+		<o id="461" status="217" /> <!-- Dark Threnody -->
 		<o id="463" duration="45" status="2" /> <!-- Foe Lullaby -->
 		<o id="464" duration="120" status="218" /> <!-- Goddess's Hymnus -->
 		<o id="465" duration="120" status="219" overwrites="{465,467}" /> <!-- Chocobo Mazurka -->
-		<o id="466" duration="30" status="14" /> <!-- Maiden's Virelai -->
+		<o id="466" status="14" /> <!-- Maiden's Virelai -->
 		<o id="467" duration="120" status="219" overwrites="{465,467}" /> <!-- Raptor Mazurka -->
 		<o id="468" duration="120" status="220" /> <!-- Foe Sirvente -->
 		<o id="469" duration="120" status="221" /> <!-- Adventurer's Dirge -->
 		<o id="470" duration="120" status="222" /> <!-- Sentinel's Scherzo -->
 		<o id="471" duration="90" status="2" overwrites="{376,463}" /> <!-- Foe Lullaby II -->
-		<o id="472" duration="120" status="223" /> <!-- Pining Nocturne -->
-		<o id="473" duration="150" status="43" /> <!-- Refresh II -->
-		<o id="476" duration="300" status="289" /> <!-- Crusade -->
-		<o id="477" duration="60" status="42" /> <!-- Regen IV -->
-		<o id="478" duration="90" status="228" /> <!-- Embrava -->
-		<o id="479" duration="300" status="119" /> <!-- Boost-STR -->
-		<o id="480" duration="300" status="120" /> <!-- Boost-DEX -->
-		<o id="481" duration="300" status="121" /> <!-- Boost-VIT -->
-		<o id="482" duration="300" status="122" /> <!-- Boost-AGI -->
-		<o id="483" duration="300" status="123" /> <!-- Boost-INT -->
-		<o id="484" duration="300" status="124" /> <!-- Boost-MND -->
-		<o id="485" duration="300" status="86" /> <!-- Boost-CHR -->
-		<o id="486" duration="300" status="119" /> <!-- Gain-STR -->
-		<o id="487" duration="300" status="120" /> <!-- Gain-DEX -->
-		<o id="488" duration="300" status="121" /> <!-- Gain-VIT -->
-		<o id="489" duration="300" status="122" /> <!-- Gain-AGI -->
-		<o id="490" duration="300" status="123" /> <!-- Gain-INT -->
-		<o id="491" duration="300" status="124" /> <!-- Gain-MND -->
-		<o id="492" duration="300" status="125" /> <!-- Gain-CHR -->
-		<o id="493" duration="180" status="432" /> <!-- Temper -->
-		<o id="495" duration="180" status="170" /> <!-- Adloquium -->
+		<o id="472" status="223" /> <!-- Pining Nocturne -->
+		<o id="473" status="43" /> <!-- Refresh II -->
+		<o id="476" status="289" /> <!-- Crusade -->
+		<o id="477" status="42" /> <!-- Regen IV -->
+		<o id="478" status="228" /> <!-- Embrava -->
+		<o id="479" status="119" /> <!-- Boost-STR -->
+		<o id="480" status="120" /> <!-- Boost-DEX -->
+		<o id="481" status="121" /> <!-- Boost-VIT -->
+		<o id="482" status="122" /> <!-- Boost-AGI -->
+		<o id="483" status="123" /> <!-- Boost-INT -->
+		<o id="484" status="124" /> <!-- Boost-MND -->
+		<o id="485" status="86" /> <!-- Boost-CHR -->
+		<o id="486" status="119" /> <!-- Gain-STR -->
+		<o id="487" status="120" /> <!-- Gain-DEX -->
+		<o id="488" status="121" /> <!-- Gain-VIT -->
+		<o id="489" status="122" /> <!-- Gain-AGI -->
+		<o id="490" status="123" /> <!-- Gain-INT -->
+		<o id="491" status="124" /> <!-- Gain-MND -->
+		<o id="492" status="125" /> <!-- Gain-CHR -->
+		<o id="493" status="432" /> <!-- Temper -->
+		<o id="495" status="170" /> <!-- Adloquium -->
 		<o id="503" unlearnable="true" /> <!-- Impact -->
-		<o id="504" duration="60" status="42" /> <!-- Regen V -->
-		<o id="505" duration="300" status="289" /> <!-- Gekka: Ichi -->
-		<o id="506" duration="300" status="171" /> <!-- Yain: Ichi -->
-		<o id="507" duration="300" status="290" /> <!-- Myoshu: Ichi -->
+		<o id="504" status="42" /> <!-- Regen V -->
+		<o id="505" status="289" /> <!-- Gekka: Ichi -->
+		<o id="506" status="171" /> <!-- Yain: Ichi -->
+		<o id="507" status="290" /> <!-- Myoshu: Ichi -->
 		<o id="508" status="168" /> <!-- Yurin: Ichi -->
-		<o id="509" duration="300" status="227" /> <!-- Kakka: Ichi -->
-		<o id="510" duration="60" status="471" /> <!-- Migawari: Ichi -->
-		<o id="511" duration="180" status="33" overwrites="{57,845,846}" /> <!-- Haste II -->
+		<o id="509" status="227" /> <!-- Kakka: Ichi -->
+		<o id="510" status="471" /> <!-- Migawari: Ichi -->
+		<o id="511" status="33" overwrites="{57,845,846}" /> <!-- Haste II -->
 		<o id="513" status="41" /> <!-- Venom Shell -->
 		<o id="517" duration="900" status="37" /> <!-- Metallic Body -->
 		<o id="530" duration="300" status="33" /> <!-- Refueling -->
@@ -1243,67 +1240,67 @@
 		<o id="750" duration="180" status="604" /> <!-- Mighty Guard -->
 		<o id="751" duration="60" status="15" /> <!-- Cruel Joke -->
 		<o id="752" duration="60" status="31" /> <!-- Cesspool -->
-		<o id="768" duration="180" status="539" /> <!-- Indi-Regen -->
-		<o id="769" duration="180" status="540" /> <!-- Indi-Poison -->
-		<o id="770" duration="180" status="541" /> <!-- Indi-Refresh -->
-		<o id="771" duration="180" status="580" /> <!-- Indi-Haste -->
-		<o id="772" duration="180" status="542" /> <!-- Indi-STR -->
-		<o id="773" duration="180" status="543" /> <!-- Indi-DEX -->
-		<o id="774" duration="180" status="544" /> <!-- Indi-VIT -->
-		<o id="775" duration="180" status="545" /> <!-- Indi-AGI -->
-		<o id="776" duration="180" status="546" /> <!-- Indi-INT -->
-		<o id="777" duration="180" status="547" /> <!-- Indi-MND -->
-		<o id="778" duration="180" status="548" /> <!-- Indi-CHR -->
-		<o id="779" duration="180" status="549" /> <!-- Indi-Fury -->
-		<o id="780" duration="180" status="550" /> <!-- Indi-Barrier -->
-		<o id="781" duration="180" status="551" /> <!-- Indi-Acumen -->
-		<o id="782" duration="180" status="552" /> <!-- Indi-Fend -->
-		<o id="783" duration="180" status="553" /> <!-- Indi-Precision -->
-		<o id="784" duration="180" status="554" /> <!-- Indi-Voidance -->
-		<o id="785" duration="180" status="555" /> <!-- Indi-Focus -->
-		<o id="786" duration="180" status="556" /> <!-- Indi-Attunement -->
-		<o id="787" duration="180" status="557" /> <!-- Indi-Wilt -->
-		<o id="788" duration="180" status="558" /> <!-- Indi-Fraility -->
-		<o id="789" duration="180" status="559" /> <!-- Indi-Fade -->
-		<o id="790" duration="180" status="560" /> <!-- Indi-Malaise -->
-		<o id="791" duration="180" status="561" /> <!-- Indi-Slip -->
-		<o id="792" duration="180" status="562" /> <!-- Indi-Torpor -->
-		<o id="793" duration="180" status="563" /> <!-- Indi-Vex -->
-		<o id="794" duration="180" status="564" /> <!-- Indi-Languor -->
-		<o id="795" duration="180" status="565" /> <!-- Indi-Slow -->
-		<o id="796" duration="180" status="566" /> <!-- Indi-Paralysis -->
-		<o id="797" duration="180" status="567" /> <!-- Indi-Gravity -->
+		<o id="768" status="539" /> <!-- Indi-Regen -->
+		<o id="769" status="540" /> <!-- Indi-Poison -->
+		<o id="770" status="541" /> <!-- Indi-Refresh -->
+		<o id="771" status="580" /> <!-- Indi-Haste -->
+		<o id="772" status="542" /> <!-- Indi-STR -->
+		<o id="773" status="543" /> <!-- Indi-DEX -->
+		<o id="774" status="544" /> <!-- Indi-VIT -->
+		<o id="775" status="545" /> <!-- Indi-AGI -->
+		<o id="776" status="546" /> <!-- Indi-INT -->
+		<o id="777" status="547" /> <!-- Indi-MND -->
+		<o id="778" status="548" /> <!-- Indi-CHR -->
+		<o id="779" status="549" /> <!-- Indi-Fury -->
+		<o id="780" status="550" /> <!-- Indi-Barrier -->
+		<o id="781" status="551" /> <!-- Indi-Acumen -->
+		<o id="782" status="552" /> <!-- Indi-Fend -->
+		<o id="783" status="553" /> <!-- Indi-Precision -->
+		<o id="784" status="554" /> <!-- Indi-Voidance -->
+		<o id="785" status="555" /> <!-- Indi-Focus -->
+		<o id="786" status="556" /> <!-- Indi-Attunement -->
+		<o id="787" status="557" /> <!-- Indi-Wilt -->
+		<o id="788" status="558" /> <!-- Indi-Fraility -->
+		<o id="789" status="559" /> <!-- Indi-Fade -->
+		<o id="790" status="560" /> <!-- Indi-Malaise -->
+		<o id="791" status="561" /> <!-- Indi-Slip -->
+		<o id="792" status="562" /> <!-- Indi-Torpor -->
+		<o id="793" status="563" /> <!-- Indi-Vex -->
+		<o id="794" status="564" /> <!-- Indi-Languor -->
+		<o id="795" status="565" /> <!-- Indi-Slow -->
+		<o id="796" status="566" /> <!-- Indi-Paralysis -->
+		<o id="797" status="567" /> <!-- Indi-Gravity -->
 		<o id="798" status="539" /> <!-- Geo-Regen -->
-		<o id="840" duration="30" status="568" /> <!-- Foil -->
-		<o id="841" duration="300" status="148" /> <!-- Distract -->
-		<o id="842" duration="300" status="148" overwrites="{841}" /> <!-- Distract II -->
-		<o id="843" duration="300" status="404" /> <!-- Frazzle -->
-		<o id="844" duration="300" status="404" overwrites="{843}" /> <!-- Frazzle II -->
-		<o id="845" duration="180" status="581" overwrites="{57}"/> <!-- Flurry -->
-		<o id="846" duration="180" status="581" overwrites="{57,511,845}" /> <!-- Flurry II -->
-		<o id="848" duration="3600" status="113" /> <!-- Reraise IV -->
-		<o id="855" duration="180" status="274" /> <!-- Enlight II -->
-		<o id="856" duration="180" status="288" /> <!-- Endark II -->
-		<o id="857" duration="180" status="592" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Sandstorm II -->
-		<o id="858" duration="180" status="594" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Rainstorm II -->
-		<o id="859" duration="180" status="591" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Windstorm II -->
-		<o id="860" duration="180" status="589" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Firestorm II -->
-		<o id="861" duration="180" status="590" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Hailstorm II -->
-		<o id="862" duration="180" status="593" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Thunderstorm II -->
-		<o id="863" duration="180" status="596" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Voidstorm II -->
-		<o id="864" duration="180" status="595" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Aurorastorm II -->
-		<o id="871" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,872,873,874,875,876,877,878}" /> <!-- Fire Threnody II -->
-		<o id="872" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,873,874,875,876,877,878}" /> <!-- Ice Threnody II -->
-		<o id="873" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,874,875,876,877,878}" /> <!-- Wind Threnody II -->
-		<o id="874" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,875,876,877,878}" /> <!-- Earth Threnody II -->
-		<o id="875" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,876,877,878}" /> <!-- Ltng. Threnody II -->
-		<o id="876" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,877,878}" /> <!-- Water Threnody II -->
-		<o id="877" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,876,878}" /> <!-- Light Threnody II -->
-		<o id="878" duration="90" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,876,877}" /> <!-- Dark Threnody II -->
-		<o id="879" duration="300" status="597" /> <!-- Inundation -->
-		<o id="882" duration="300" status="148" overwrites="{841,842}" /> <!-- Distract III -->
-		<o id="883" duration="300" status="404" overwrites="{843,844}" /> <!-- Frazzle III -->
-		<o id="884" duration="180" status="21" overwrites="{286}" /> <!-- Addle II -->
+		<o id="840" status="568" /> <!-- Foil -->
+		<o id="841" status="148" /> <!-- Distract -->
+		<o id="842" status="148" overwrites="{841}" /> <!-- Distract II -->
+		<o id="843" status="404" /> <!-- Frazzle -->
+		<o id="844" status="404" overwrites="{843}" /> <!-- Frazzle II -->
+		<o id="845" status="581" overwrites="{57}"/> <!-- Flurry -->
+		<o id="846" status="581" overwrites="{57,511,845}" /> <!-- Flurry II -->
+		<o id="848" status="113" /> <!-- Reraise IV -->
+		<o id="855" status="274" /> <!-- Enlight II -->
+		<o id="856" status="288" /> <!-- Endark II -->
+		<o id="857" status="592" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Sandstorm II -->
+		<o id="858" status="594" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Rainstorm II -->
+		<o id="859" status="591" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Windstorm II -->
+		<o id="860" status="589" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Firestorm II -->
+		<o id="861" status="590" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Hailstorm II -->
+		<o id="862" status="593" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Thunderstorm II -->
+		<o id="863" status="596" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Voidstorm II -->
+		<o id="864" status="595" overwrites="{857,858,859,860,861,862,863,864}" /> <!-- Aurorastorm II -->
+		<o id="871" status="217" overwrites="{454,455,456,457,458,459,460,461,872,873,874,875,876,877,878}" /> <!-- Fire Threnody II -->
+		<o id="872" status="217" overwrites="{454,455,456,457,458,459,460,461,871,873,874,875,876,877,878}" /> <!-- Ice Threnody II -->
+		<o id="873" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,874,875,876,877,878}" /> <!-- Wind Threnody II -->
+		<o id="874" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,875,876,877,878}" /> <!-- Earth Threnody II -->
+		<o id="875" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,876,877,878}" /> <!-- Ltng. Threnody II -->
+		<o id="876" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,877,878}" /> <!-- Water Threnody II -->
+		<o id="877" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,876,878}" /> <!-- Light Threnody II -->
+		<o id="878" status="217" overwrites="{454,455,456,457,458,459,460,461,871,872,873,874,875,876,877}" /> <!-- Dark Threnody II -->
+		<o id="879" status="597" /> <!-- Inundation -->
+		<o id="882" status="148" overwrites="{841,842}" /> <!-- Distract III -->
+		<o id="883" status="404" overwrites="{843,844}" /> <!-- Frazzle III -->
+		<o id="884" status="21" overwrites="{286}" /> <!-- Addle II -->
 		<o id="885" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Geohelix II -->
 		<o id="886" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Hydrohelix II -->
 		<o id="887" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Anemohelix II -->
@@ -1312,8 +1309,8 @@
 		<o id="890" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Ionohelix II -->
 		<o id="891" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Noctohelix II -->
 		<o id="892" duration="230" status="186" overwrites="{278,279,280,281,282,283,284,285}" /> <!-- Luminohelix II -->
-		<o id="894" duration="150" status="43" /> <!-- Refresh III -->
-		<o id="895" duration="180" status="432" /> <!-- Temper II -->
+		<o id="894" status="43" /> <!-- Refresh III -->
+		<o id="895" status="432" /> <!-- Temper II -->
 		<o id="896" model="3000" /> <!-- Shantotto -->
 		<o id="897" model="3001" /> <!-- Naji -->
 		<o id="898" model="3002" /> <!-- Kupipi -->

@@ -254,7 +254,7 @@ public static class ResourceParser {
 
 		// Unknown bytes
 		spell["_unknown12"] = reader.ReadByte(); // The first and eighth bits are used. 0, 1, 128, and 129 are observed. They're systematic but I can't see what the covariate is.
-		spell["_unknown13"] = reader.ReadByte(); // 
+		spell["_effect_category"] = reader.ReadByte();
 
 		// Another requirements field?
 		spell["_unknown14"] = reader.ReadByte(); // 128 if the spell can be stacked with Accession. Seems redundant with the "requirements" field. Takes no other values.
@@ -270,8 +270,33 @@ public static class ResourceParser {
 		spell["_unknown21"] = reader.ReadByte();
 		spell["_unknown22"] = reader.ReadByte();
 		spell["_unknown23"] = reader.ReadByte();
-		spell["_unknown24"] = reader.ReadByte();
-		spell["_unknown25"] = reader.ReadByte();
+
+		spell["_effect_value"] = reader.ReadByte();
+		spell["_effect_value_flags"] = reader.ReadByte(); // bit 0-2: duration unit (seconds/minutes), bit 3-5: floor/ceiling duration
+
+		// Only spells with the eighth bit of _unknown12 set store a duration.
+		var effectValue = (byte) spell["_effect_value"];
+		var effectValueFlags = (byte) spell["_effect_value_flags"];
+		var effectCategory = (byte) spell["_effect_category"];
+		var hasDuration = ((byte) spell["_unknown12"] & 0x80) != 0;
+		if (hasDuration && effectCategory != 0 && effectCategory != 8 && effectValue != 0) {
+			var unit = effectValueFlags & 0x07;
+			var duration = unit == 2 ? effectValue : unit == 3 ? effectValue * 60 : 0;
+			if (duration != 0) {
+				spell["duration"] = duration;
+
+				// bit 3 = quarter of duration, bit 5 = half duration, both = three quarters.
+				var quarters = ((effectValueFlags & 0x08) != 0 ? 1 : 0) + ((effectValueFlags & 0x20) != 0 ? 2 : 0);
+				if (quarters != 0) {
+					spell["_min_duration"] = duration * quarters / 4;
+				}
+
+				spell["_random_duration"] = (effectValueFlags & 0x10) != 0;
+			}
+		} else if (!hasDuration && effectCategory == 3) {
+			spell["_song_skill_cap"] = effectValue + 256 * effectValueFlags;
+		}
+
 		spell["_unknown26"] = reader.ReadUInt16(); // Always 0x0000
 		Debug.Assert((ushort)spell["_unknown26"] == 0);
 

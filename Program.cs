@@ -31,169 +31,169 @@ internal class Program {
 		"weather_patterns",
 	];
 
-	private static readonly Dictionary<string, Dictionary<ushort, Dictionary<int, string>>> DatLut = new() {
+	private static readonly Dictionary<string, Dictionary<string, Dictionary<int, string>>> DatLut = new() {
 		//TODO: Comment in once special char parsing has been added
 
 		//["action_messages"] = new() {
-		//	[0x1B73] = new() {
+		//	["ROM/27/72.DAT"] = new() {
 		//		{0, "en"},
 		//	},
-		//	[0x1B72] = new() {
+		//	["ROM/27/71.DAT"] = new() {
 		//		{0, "ja"},
 		//	},
 		//},
 		["actions"] = new() {
-			[0xD995] = new() {
+			["ROM/181/72.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD91D] = new() {
+			["ROM/181/68.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["alter_ego_points"] = new() {
-			[0xD983] = new() {
+			["ROM/384/121.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD90B] = new() {
+			["ROM/384/120.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["augments"] = new() {
-			[0xD98C] = new() {
+			["ROM/220/58.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD914] = new() {
+			["ROM/220/57.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["auto_translates"] = new() {
-			[0xD971] = new() {
+			["ROM/168/25.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD8F9] = new() {
+			["ROM/168/24.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["buffs"] = new() {
-			[0xD9AD] = new() {
+			["ROM/180/102.DAT"] = new() {
 				[0] = "en",
 				[1] = "enl",
 			},
-			[0xD935] = new() {
+			["ROM/180/101.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["job_points"] = new() {
-			[0xD98E] = new() {
+			["ROM/314/62.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD916] = new() {
+			["ROM/314/61.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["jobs"] = new() {
-			[0xD8AB] = new() {
+			["ROM/165/86.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD8AC] = new() {
+			["ROM/165/87.DAT"] = new() {
 				[0] = "ens",
 			},
-			[0xD8F0] = new() {
+			["ROM/165/64.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["key_items"] = new() {
-			[0xD98F] = new() {
+			["ROM/175/35.DAT"] = new() {
 				[0] = "id_en",
 				[4] = "en",
 				//[6] = "endesc",
 			},
-			[0xD917] = new() {
+			["ROM/175/34.DAT"] = new() {
 				[0] = "id_ja",
 				[1] = "ja",
 				//[2] = "jadesc",
 			},
 		},
 		["merit_points"] = new() {
-			[0xD986] = new() {
+			["ROM/169/75.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD90E] = new() {
+			["ROM/169/74.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["monster_abilities"] = new() {
-			[0x1B7B] = new() {
+			["ROM/27/80.DAT"] = new() {
 				[0] = "en",
 			},
-			[0x1B7A] = new() {
+			["ROM/27/79.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["moon_phases"] = new() {
-			[0xD96C] = new() {
+			["ROM/165/82.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD8F4] = new() {
+			["ROM/165/68.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["mounts"] = new() {
-			[0xD981] = new() {
+			["ROM/351/84.DAT"] = new() {
 				[0] = "en",
 				[1] = "icon_id",
 			},
-			[0xD909] = new() {
+			["ROM/351/82.DAT"] = new() {
 				[0] = "ja",
 			},
-			[0xD982] = new() {
+			["ROM/351/85.DAT"] = new() {
 				[0] = "endesc",
 			},
-			[0xD90A] = new() {
+			["ROM/351/83.DAT"] = new() {
 				[0] = "jadesc",
 			},
 		},
 		["regions"] = new() {
-			[0xD966] = new() {
+			["ROM/165/78.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD8EE] = new() {
+			["ROM/165/62.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["spells"] = new() {
-			[0xD996] = new() {
+			["ROM/181/73.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD91E] = new() {
+			["ROM/181/69.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["titles"] = new() {
-			[0xD998] = new() {
+			["ROM/180/78.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD920] = new() {
+			["ROM/180/77.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["weather"] = new() {
-			[0xD969] = new() {
+			["ROM/165/79.DAT"] = new() {
 				[0] = "en",
 				[1] = "enl",
 			},
-			[0xD8F1] = new() {
+			["ROM/165/65.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
 		["zones"] = new() {
-			[0xD8A9] = new() {
+			["ROM/165/84.DAT"] = new() {
 				[0] = "en",
 			},
-			[0xD8AA] = new() {
+			["ROM/165/85.DAT"] = new() {
 				[0] = "search",
 			},
-			[0xD8EF] = new() {
+			["ROM/165/63.DAT"] = new() {
 				[0] = "ja",
 			},
 		},
@@ -553,7 +553,7 @@ internal class Program {
 			model["job_points"].RemoveAll(jobPoint => jobPoint.Id == 0);
 
 			// Split alter ego point names/descriptions and filter garbage values
-			var alterEgoData = File.ReadAllBytes(GetPath(0x0061)).Chunk(4).Select(bytes => bytes[3]).ToArray();
+			var alterEgoData = File.ReadAllBytes(GetPath("ROM/384/118.DAT")).Chunk(4).Select(bytes => bytes[3]).ToArray();
 			model["alter_ego_points"] = [.. model["alter_ego_points"]
 				.Chunk(2)
 				.Skip(8)
@@ -766,20 +766,20 @@ internal class Program {
 			DisplayMessage("Loading item data...");
 
 			var ids = new[] {
-				(0x0049, 0x0004), // General
-				(0x004A, 0x0005), // Usable
-				(0x004D, 0x0008), // Automaton
-				(0x004C, 0x0007), // Armor 1
-				(0x004B, 0x0006), // Weapons
-				(0x005B, 0x0009), // Gil
-				(0xD974, 0xD8FC), // Armor 2
-				(0xD973, 0xD8FB), // Maze
-				(0xD976, 0xD8FE), // Instincts
-				(0xD977, 0xD8FF), // General 2
-				(0xD97B, 0xD903), // General 3
-				(0xD975, 0xD8FD), // Monstrosity
-				(0xD978, 0xD900), // RoE Objectives
-				(0xD979, 0xD901), // RoE Categories
+				("ROM/118/106.DAT", "ROM/0/4.DAT"), // General
+				("ROM/118/107.DAT", "ROM/0/5.DAT"), // Usable
+				("ROM/118/110.DAT", "ROM/0/8.DAT"), // Automaton
+				("ROM/118/109.DAT", "ROM/0/7.DAT"), // Armor 1
+				("ROM/118/108.DAT", "ROM/0/6.DAT"), // Weapons
+				("ROM/174/48.DAT", "ROM/0/9.DAT"), // Gil
+				("ROM/286/73.DAT", "ROM/286/72.DAT"), // Armor 2
+				("ROM/217/21.DAT", "ROM/217/20.DAT"), // Maze
+				("ROM/288/80.DAT", "ROM/288/79.DAT"), // Instincts
+				("ROM/301/115.DAT", "ROM/301/114.DAT"), // General 2
+				("ROM/387/14.DAT", "ROM/387/13.DAT"), // General 3
+				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
+				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
+				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
 			};
 
 			foreach (var (en, ja) in ids) {
@@ -795,7 +795,7 @@ internal class Program {
 	private static void LoadMainData() {
 		DisplayMessage("Loading main data stream...");
 		try {
-			using var file = File.OpenRead(GetPath(0x0051));
+			using var file = File.OpenRead(GetPath("ROM/118/114.DAT"));
 			ResourceParser.ParseMainStream(file);
 		} catch {
 			DisplayError();
@@ -820,7 +820,7 @@ internal class Program {
 	private static void LoadBlueMagicData() {
 		DisplayMessage("Loading blue magic data...");
 		try {
-			using var blueMagic = File.OpenRead(GetPath(0x005A));
+			using var blueMagic = File.OpenRead(GetPath("ROM/165/113.DAT"));
 			ResourceParser.ParseBlueMagic(blueMagic);
 		} catch {
 			DisplayError();
@@ -843,7 +843,7 @@ internal class Program {
 		try {
 			ModelObject[] parsed = null;
 
-			foreach (var filepair in DatLut[name]) {
+			foreach (var filepair in DatLut.GetValueOrDefault(name) ?? []) {
 				using var stream = File.OpenRead(GetPath(filepair.Key));
 				var single = DatParser.Parse(stream, filepair.Value);
 				if (parsed == null) {
@@ -907,15 +907,17 @@ internal class Program {
 		}
 	}
 
+	public static string GetPath(string relative) =>
+		Path.Combine(FfxiDir, relative);
+
 	public static string GetPath(int id) {
 		var ftable = Path.Combine(FfxiDir, "FTABLE.DAT");
 
 		using var fstream = File.OpenRead(ftable);
 		fstream.Position = id * 2;
 		var file = fstream.ReadByte() | fstream.ReadByte() << 8;
-		return Path.Combine(FfxiDir, "ROM",
-			String.Format(CultureInfo.InvariantCulture, "{0}", file >> 7),
-			String.Format(CultureInfo.InvariantCulture, "{0}.DAT", file & 0x7F));
+		var relative = Path.Combine("ROM", $"{file >> 7}", $"{file & 0x7F}.DAT");
+		return GetPath(relative);
 	}
 
 	public static void DisplayMessage(string message) {

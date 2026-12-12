@@ -12,11 +12,11 @@ public static class WeatherParser {
 	private const int Days = DaysPerMonth * MonthsPerYear * Years;
 	private const int RecordSize = Days * SlotsPerDay;
 
-	private readonly record struct Table(int ZoneTableId, int PatternTableId, int FirstZone, int ZoneCount);
+	private readonly record struct Table(string ZoneTablePath, string PatternTablePath, int FirstZone, int ZoneCount);
 
 	private static readonly Table[] Tables = [
-		new(0x1B78, 0x1B79, 0, 100),
-		new(0x1B7C, 0x1B7D, 100, 200),
+		new("ROM/27/77.DAT", "ROM/27/78.DAT", 0, 100),
+		new("ROM/188/66.DAT", "ROM/188/67.DAT", 100, 200),
 	];
 
 	public static void Parse(Dictionary<string, List<ModelObject>> model) {
@@ -29,7 +29,7 @@ public static class WeatherParser {
 	}
 
 	private static void ParseZoneTable(List<ModelObject> zones, Table table, int offset) {
-		using var stream = File.OpenRead(Program.GetPath(table.ZoneTableId));
+		using var stream = File.OpenRead(Program.GetPath(table.ZoneTablePath));
 		var data = new byte[0x100];
 		stream.Read(data);
 
@@ -44,7 +44,7 @@ public static class WeatherParser {
 	}
 
 	private static void ParsePatterns(List<ModelObject> patterns, Table table, int offset) {
-		var file = File.ReadAllBytes(Program.GetPath(table.PatternTableId));
+		var file = File.ReadAllBytes(Program.GetPath(table.PatternTablePath));
 		patterns.AddRange(file.Chunk(RecordSize).Select((raw, index) => new ModelObject(offset + index) {
 			["days"] = new ZeroList<ZeroList<sbyte?>>(raw
 				.Select(b => b == 0xFF ? null : (sbyte?) b)

@@ -925,6 +925,7 @@
 		<o id="109" duration="150" status="43" /> <!-- Refresh -->
 		<o id="110" duration="60" status="42" /> <!-- Regen II -->
 		<o id="111" duration="60" status="42" /> <!-- Regen III -->
+		<o id="112" duration="12" status="156" /> <!-- Flash -->
 		<o id="113" duration="180" status="183" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Rainstorm -->
 		<o id="114" duration="180" status="180" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Windstorm -->
 		<o id="115" duration="180" status="178" overwrites="{99,113,114,115,116,117,118,119}" /> <!-- Firestorm -->
@@ -943,9 +944,9 @@
 		<o id="133" duration="1800" status="41" overwrites="{130,131,132}"/> <!-- Shellra IV -->
 		<o id="134" duration="1800" status="41" overwrites="{130,131,132,133}"/> <!-- Shellra V -->
 		<o id="135" duration="3600" status="113" /> <!-- Reraise -->
-		<o id="136" status="69" /> <!-- Invisible -->
-		<o id="137" status="71" /> <!-- Sneak -->
-		<o id="138" status="70" /> <!-- Deodorize -->
+		<o id="136" duration="600" status="69" /> <!-- Invisible -->
+		<o id="137" duration="600" status="71" /> <!-- Sneak -->
+		<o id="138" duration="600" status="70" /> <!-- Deodorize -->
 		<o id="141" duration="3600" status="113" /> <!-- Reraise II -->
 		<o id="142" duration="3600" status="113" /> <!-- Reraise III -->
 		<o id="177" unlearnable="true" /> <!-- Firaga IV -->
@@ -1006,7 +1007,7 @@
 		<o id="283" duration="230" status="186" /> <!-- Ionohelix -->
 		<o id="284" duration="230" status="186" /> <!-- Noctohelix -->
 		<o id="285" duration="230" status="186" /> <!-- Luminohelix -->
-		<o id="286" duration="120" status="21" /> <!-- Addle -->
+		<o id="286" duration="180" status="21" /> <!-- Addle -->
 		<o id="287" duration="300" status="407" /> <!-- Klimaform -->
 		<o id="308" duration="180" status="289" /> <!-- Animus Augeo -->
 		<o id="309" duration="180" status="171" /> <!-- Animus Minuo -->
@@ -1023,16 +1024,16 @@
 		<o id="338" duration="900" /> <!-- Utsusemi: Ichi -->
 		<o id="339" duration="900" /> <!-- Utsusemi: Ni -->
 		<o id="340" duration="900" /> <!-- Utsusemi: San -->
-		<o id="341" status="4" /> <!-- Jubaku: Ichi -->
+		<o id="341" duration="90" status="4" /> <!-- Jubaku: Ichi -->
 		<o id="342" status="4" overwrites="{341}" unlearnable="true" /> <!-- Jubaku: Ni -->
 		<o id="343" status="4" overwrites="{341,342}" unlearnable="true" /> <!-- Jubaku: San -->
 		<o id="344" status="13" /> <!-- Hojo: Ichi -->
 		<o id="345" status="13" overwrites="{344}" /> <!-- Hojo: Ni -->
 		<o id="346" status="13" overwrites="{344,345}" unlearnable="true" /> <!-- Hojo: San -->
-		<o id="347" status="5" /> <!-- Kurayami: Ichi -->
-		<o id="348" status="5" overwrites="{347}" /> <!-- Kurayami: Ni -->
+		<o id="347" duration="180" status="5" /> <!-- Kurayami: Ichi -->
+		<o id="348" duration="240" status="5" overwrites="{347}" /> <!-- Kurayami: Ni -->
 		<o id="349" status="5" overwrites="{347,348}" unlearnable="true" /> <!-- Kurayami: San -->
-		<o id="350" status="3" /> <!-- Dokumori: Ichi -->
+		<o id="350" duration="60" status="3" /> <!-- Dokumori: Ichi -->
 		<o id="351" status="3" overwrites="{350}" unlearnable="true" /> <!-- Dokumori: Ni -->
 		<o id="352" status="3" overwrites="{350,351}" unlearnable="true" /> <!-- Dokumori: San -->
 		<o id="353" duration="420" status="69" /> <!-- Tonko: Ichi -->
@@ -1047,7 +1048,7 @@
 		<o id="363" unlearnable="true" /> <!-- Sleepga -->
 		<o id="364" unlearnable="true" /> <!-- Sleepga II -->
 		<o id="365" duration="30" status="7" /> <!-- Breakga -->
-		<o id="366" duration="30" status="7" unlearnable="true" /> <!-- Graviga -->
+		<o id="366" status="12" unlearnable="true" /> <!-- Graviga -->
 		<o id="368" duration="60" status="192" /> <!-- Foe Requiem -->
 		<o id="369" duration="120" status="192" overwrites="{368}" /> <!-- Foe Requiem II -->
 		<o id="370" duration="120" status="192" overwrites="{368,369}" /> <!-- Foe Requiem III -->
@@ -1056,8 +1057,8 @@
 		<o id="373" duration="120" status="192" overwrites="{368,369,370,371,372}" /> <!-- Foe Requiem VI -->
 		<o id="374" duration="120" status="192" overwrites="{368,369,370,371,372,373}" /> <!-- Foe Requiem VII -->
 		<o id="375" duration="120" status="192" overwrites="{368,369,370,371,372,373,374}" unlearnable="true" /> <!-- Foe Requiem VIII -->
-		<o id="376" duration="45" status="2" /> <!-- Horde Lullaby -->
-		<o id="377" duration="90" status="2" overwrites="{376,463}" /> <!-- Horde Lullaby II -->
+		<o id="376" duration="30" status="2" /> <!-- Horde Lullaby -->
+		<o id="377" duration="60" status="2" overwrites="{376,463}" /> <!-- Horde Lullaby II -->
 		<o id="378" duration="120" status="195" /> <!-- Army's Paeon -->
 		<o id="379" duration="120" status="195" /> <!-- Army's Paeon II -->
 		<o id="380" duration="120" status="195" /> <!-- Army's Paeon III -->
@@ -1142,7 +1143,7 @@
 		<o id="459" duration="60" status="217" /> <!-- Water Threnody -->
 		<o id="460" duration="60" status="217" /> <!-- Light Threnody -->
 		<o id="461" duration="60" status="217" /> <!-- Dark Threnody -->
-		<o id="463" duration="45" status="2" /> <!-- Foe Lullaby -->
+		<o id="463" duration="30" status="2" /> <!-- Foe Lullaby -->
 		<o id="464" duration="120" status="218" /> <!-- Goddess's Hymnus -->
 		<o id="465" duration="120" status="219" overwrites="{465,467}" /> <!-- Chocobo Mazurka -->
 		<o id="466" duration="30" status="14" /> <!-- Maiden's Virelai -->
@@ -1150,7 +1151,7 @@
 		<o id="468" duration="120" status="220" /> <!-- Foe Sirvente -->
 		<o id="469" duration="120" status="221" /> <!-- Adventurer's Dirge -->
 		<o id="470" duration="120" status="222" /> <!-- Sentinel's Scherzo -->
-		<o id="471" duration="90" status="2" overwrites="{376,463}" /> <!-- Foe Lullaby II -->
+		<o id="471" duration="60" status="2" overwrites="{376,463}" /> <!-- Foe Lullaby II -->
 		<o id="472" duration="120" status="223" /> <!-- Pining Nocturne -->
 		<o id="473" duration="150" status="43" /> <!-- Refresh II -->
 		<o id="476" duration="300" status="289" /> <!-- Crusade -->

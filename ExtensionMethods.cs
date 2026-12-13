@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 
-namespace ResourceExtractor; 
+namespace ResourceExtractor;
 
 public static class ExtensionMethods {
 	public static R Let<T, R>(this T value, Func<T, R> fn) =>
@@ -19,6 +19,9 @@ public static class ExtensionMethods {
 
 		return null;
 	}
+
+	public static IEnumerable<T> TrimEnd<T>(this IEnumerable<T> enumerable, T value = default) =>
+		enumerable.Reverse().SkipWhile(element => element.Equals(value)).Reverse();
 
 	public static void RotateRight(this byte[] data, int count) {
 		for (var i = 0; i < data.Length; i++) {
@@ -53,7 +56,7 @@ public static class ExtensionMethods {
 		try {
 			ptr = Marshal.AllocHGlobal(data.Length);
 			Marshal.Copy(data, 0, ptr, data.Length);
-			return (T) Marshal.PtrToStructure<T>(ptr);
+			return Marshal.PtrToStructure<T>(ptr);
 		} finally {
 			if (ptr != IntPtr.Zero) {
 				Marshal.FreeHGlobal(ptr);

@@ -610,15 +610,14 @@ public static class ResourceParser {
 
 	private static ModelObject ParseMapMarker(BinaryReader reader) {
 		var id = reader.ReadInt16();
-		var type = reader.ReadInt16(); // Map icon type, e.g. 0 = Home Point, 2 = Survival Guide, 3 = Waypoint
+		var type = reader.ReadInt16();
 		var zone = reader.ReadInt16();
-		var mapId = reader.ReadByte(); // Which of the zone's maps the icon is shown on
-		var index = reader.ReadByte(); // Number within its type, e.g. the Home Point or Waypoint number
+		var sub_map = reader.ReadByte();
+		var order = reader.ReadByte();
 		var x = reader.ReadInt32();
 		var y = reader.ReadInt32();
 		var z = reader.ReadInt32();
 
-		// Unused slots are zeroed out apart from their ID
 		if (zone == 0 && x == 0 && y == 0 && z == 0) {
 			return null;
 		}
@@ -626,9 +625,8 @@ public static class ResourceParser {
 		var marker = new ModelObject(id) {
 			["type"] = type,
 			["zone"] = zone,
-			["map_id"] = mapId,
-			["index"] = index,
-			// Coordinates are stored in thousandths of a yalm
+			["sub_map"] = sub_map,
+			["order"] = order,
 			["x"] = x / 1000.0,
 			["y"] = y / 1000.0,
 			["z"] = z / 1000.0,

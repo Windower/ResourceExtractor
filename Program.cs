@@ -228,7 +228,7 @@ internal class Program {
 			LoadItemData(); // Items, Monstrosity
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
-			LoadMapMarkers();
+			LoadMapMarkerData(); // Map Markers
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -838,8 +838,8 @@ internal class Program {
 		DisplaySuccess();
 	}
 
-	private static void LoadMapMarkers() {
-		DisplayMessage("Loading map markers...");
+	private static void LoadMapMarkerData() {
+		DisplayMessage("Loading map marker data...");
 		try {
 			using var file = File.OpenRead(GetPath("ROM/320/26.DAT"));
 			ResourceParser.ParseMapMarkers(file);

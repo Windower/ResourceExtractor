@@ -22,7 +22,7 @@ internal class Program {
 		"job_abilities",
 		"job_traits",
 		"jobs",
-		"map_positions",
+		"map_markers",
 		"monster_skills",
 		"monstrosity",
 		"roe_categories",
@@ -228,7 +228,7 @@ internal class Program {
 			LoadItemData(); // Items, Monstrosity
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
-			LoadMapPositions();
+			LoadMapMarkers();
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -838,11 +838,11 @@ internal class Program {
 		DisplaySuccess();
 	}
 
-	private static void LoadMapPositions() {
-		DisplayMessage("Loading map positions...");
+	private static void LoadMapMarkers() {
+		DisplayMessage("Loading map markers...");
 		try {
 			using var file = File.OpenRead(GetPath("ROM/320/26.DAT"));
-			ResourceParser.ParseMapPositions(file);
+			ResourceParser.ParseMapMarkers(file);
 		} catch {
 			DisplayError();
 			throw;

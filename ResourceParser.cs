@@ -582,7 +582,7 @@ public static class ResourceParser {
 		item["tp_moves"] = tp_moves;
 	}
 
-	public static void ParseMapPositions(Stream stream) {
+	public static void ParseMapMarkers(Stream stream) {
 		const int length = 0x1400;
 		const int entryLength = 0x14;
 		var data = new byte[length];
@@ -598,17 +598,17 @@ public static class ResourceParser {
 			reader.ReadBytes(0x04); // Unknown 00 - 03, 00 is the block index, 01 is always 0xF6
 
 			for (var j = 0; j < (length - 0x04) / entryLength; ++j) {
-				var position = ParseMapPosition(reader);
-				if (position == null) {
+				var marker = ParseMapMarker(reader);
+				if (marker == null) {
 					continue;
 				}
 
-				model["map_positions"].Add(position);
+				model["map_markers"].Add(marker);
 			}
 		}
 	}
 
-	private static ModelObject ParseMapPosition(BinaryReader reader) {
+	private static ModelObject ParseMapMarker(BinaryReader reader) {
 		var id = reader.ReadInt16();
 		var type = reader.ReadInt16(); // Map icon type, e.g. 0 = Home Point, 2 = Survival Guide, 3 = Waypoint
 		var zone = reader.ReadInt16();
@@ -623,7 +623,7 @@ public static class ResourceParser {
 			return null;
 		}
 
-		var position = new ModelObject(id) {
+		var marker = new ModelObject(id) {
 			["type"] = type,
 			["zone"] = zone,
 			["map_id"] = mapId,
@@ -634,7 +634,7 @@ public static class ResourceParser {
 			["z"] = z / 1000.0,
 		};
 
-		return position;
+		return marker;
 	}
 
 	private static void ParseRoeObjective(BinaryReader reader, ModelObject item) {

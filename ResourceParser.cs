@@ -598,41 +598,30 @@ public static class ResourceParser {
 			reader.ReadBytes(0x04); // Unknown 00 - 03, 00 is the block index, 01 is always 0xF6
 
 			for (var j = 0; j < (length - 0x04) / entryLength; ++j) {
-				var marker = ParseMapMarker(reader);
-				if (marker == null) {
+				var id = reader.ReadInt16();
+				var type = reader.ReadInt16();
+				var zone = reader.ReadInt16();
+				var sub_map = reader.ReadByte();
+				var order = reader.ReadByte();
+				var x = reader.ReadInt32();
+				var y = reader.ReadInt32();
+				var z = reader.ReadInt32();
+
+				if (zone == 0 && x == 0 && y == 0 && z == 0) {
 					continue;
 				}
 
-				model["map_markers"].Add(marker);
+				model["map_markers"].Add(new ModelObject(id) {
+					["type"] = type,
+					["zone"] = zone,
+					["sub_map"] = sub_map,
+					["order"] = order,
+					["x"] = x / 1000.0,
+					["y"] = y / 1000.0,
+					["z"] = z / 1000.0,
+				});
 			}
 		}
-	}
-
-	private static ModelObject ParseMapMarker(BinaryReader reader) {
-		var id = reader.ReadInt16();
-		var type = reader.ReadInt16();
-		var zone = reader.ReadInt16();
-		var sub_map = reader.ReadByte();
-		var order = reader.ReadByte();
-		var x = reader.ReadInt32();
-		var y = reader.ReadInt32();
-		var z = reader.ReadInt32();
-
-		if (zone == 0 && x == 0 && y == 0 && z == 0) {
-			return null;
-		}
-
-		var marker = new ModelObject(id) {
-			["type"] = type,
-			["zone"] = zone,
-			["sub_map"] = sub_map,
-			["order"] = order,
-			["x"] = x / 1000.0,
-			["y"] = y / 1000.0,
-			["z"] = z / 1000.0,
-		};
-
-		return marker;
 	}
 
 	private static void ParseRoeObjective(BinaryReader reader, ModelObject item) {

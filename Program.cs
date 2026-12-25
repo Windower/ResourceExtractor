@@ -225,10 +225,9 @@ internal class Program {
 
 			ResourceParser.Initialize(model);
 
-			LoadItemData(); // Items, Monstrosity
+			LoadItemData(); // Items, Monstrosity, Map Markers
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
-			LoadMapMarkerData(); // Map Markers
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -788,6 +787,7 @@ internal class Program {
 				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
 				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
 				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
+				("ROM/320/26.DAT", "ROM/320/26.DAT"), // Map Markers
 			};
 
 			foreach (var (en, ja) in ids) {
@@ -830,19 +830,6 @@ internal class Program {
 		try {
 			using var blueMagic = File.OpenRead(GetPath("ROM/165/113.DAT"));
 			ResourceParser.ParseBlueMagic(blueMagic);
-		} catch {
-			DisplayError();
-			throw;
-		}
-
-		DisplaySuccess();
-	}
-
-	private static void LoadMapMarkerData() {
-		DisplayMessage("Loading map marker data...");
-		try {
-			using var file = File.OpenRead(GetPath("ROM/320/26.DAT"));
-			ResourceParser.ParseMapMarkers(file);
 		} catch {
 			DisplayError();
 			throw;

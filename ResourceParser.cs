@@ -387,6 +387,9 @@ public static class ResourceParser {
 			ParseMonstrosityItem(reader, item);
 		} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
 			ParseRoeCategory(reader, item);
+		} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
+			ParseMapMarkers(reader);
+			return null;
 		} else if (item.Id == 0xFFFF) {
 			ParseGilItem(reader, item);
 		} else {
@@ -582,45 +585,30 @@ public static class ResourceParser {
 		item["tp_moves"] = tp_moves;
 	}
 
-	public static void ParseMapMarkers(Stream stream) {
-		const int length = 0x1400;
-		const int entryLength = 0x14;
-		var data = new byte[length];
-		var count = (int) (stream.Length / length);
-		for (var i = 0; i < count; i++) {
-			stream.Position = i * length;
-			stream.Read(data, 0, data.Length);
+	private static void ParseMapMarkers(BinaryReader reader) {
+		for (var i = 0; i < 0x20; ++i) {
+			var id = reader.ReadInt16();
+			var type = reader.ReadInt16();
+			var zone = reader.ReadInt16();
+			var sub_map = reader.ReadByte();
+			var order = reader.ReadByte();
+			var x = reader.ReadInt32();
+			var y = reader.ReadInt32();
+			var z = reader.ReadInt32();
 
-			data.RotateRight(5);
-
-			using var mstream = new MemoryStream(data);
-			using var reader = new BinaryReader(mstream, Encoding.ASCII, true);
-			reader.ReadBytes(0x04); // Unknown 00 - 03, 00 is the block index, 01 is always 0xF6
-
-			for (var j = 0; j < (length - 0x04) / entryLength; ++j) {
-				var id = reader.ReadInt16();
-				var type = reader.ReadInt16();
-				var zone = reader.ReadInt16();
-				var sub_map = reader.ReadByte();
-				var order = reader.ReadByte();
-				var x = reader.ReadInt32();
-				var y = reader.ReadInt32();
-				var z = reader.ReadInt32();
-
-				if (zone == 0 && x == 0 && y == 0 && z == 0) {
-					continue;
-				}
-
-				model["map_markers"].Add(new ModelObject(id) {
-					["type"] = type,
-					["zone"] = zone,
-					["sub_map"] = sub_map,
-					["order"] = order,
-					["x"] = x / 1000.0,
-					["y"] = y / 1000.0,
-					["z"] = z / 1000.0,
-				});
+			if (zone == 0 && x == 0 && y == 0 && z == 0) {
+				continue;
 			}
+
+			model["map_markers"].Add(new ModelObject(id) {
+				["type"] = type,
+				["zone"] = zone,
+				["sub_map"] = sub_map,
+				["order"] = order,
+				["x"] = x / 1000.0,
+				["y"] = y / 1000.0,
+				["z"] = z / 1000.0,
+			});
 		}
 	}
 

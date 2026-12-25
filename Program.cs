@@ -22,6 +22,7 @@ internal class Program {
 		"job_abilities",
 		"job_traits",
 		"jobs",
+		"map_markers",
 		"monster_skills",
 		"monstrosity",
 		"roe_categories",
@@ -224,7 +225,7 @@ internal class Program {
 
 			ResourceParser.Initialize(model);
 
-			LoadItemData(); // Items, Monstrosity
+			LoadItemData(); // Items, Monstrosity, Map Markers
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
 
@@ -786,6 +787,7 @@ internal class Program {
 				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
 				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
 				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
+				("ROM/320/26.DAT", "ROM/320/26.DAT"), // Map Markers
 			};
 
 			foreach (var (en, ja) in ids) {

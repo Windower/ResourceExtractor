@@ -387,6 +387,9 @@ public static class ResourceParser {
 			ParseMonstrosityItem(reader, item);
 		} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
 			ParseRoeCategory(reader, item);
+		} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
+			ParseMapMarkers(reader);
+			return null;
 		} else if (item.Id == 0xFFFF) {
 			ParseGilItem(reader, item);
 		} else {
@@ -580,6 +583,33 @@ public static class ResourceParser {
 			reader.ReadByte(); // Unknown byte, possibly padding, or level being a short
 		}
 		item["tp_moves"] = tp_moves;
+	}
+
+	private static void ParseMapMarkers(BinaryReader reader) {
+		for (var i = 0; i < 0x20; ++i) {
+			var id = reader.ReadInt16();
+			var type = reader.ReadInt16();
+			var zone = reader.ReadInt16();
+			var sub_map = reader.ReadByte();
+			var order = reader.ReadByte();
+			var x = reader.ReadInt32();
+			var y = reader.ReadInt32();
+			var z = reader.ReadInt32();
+
+			if (zone == 0 && x == 0 && y == 0 && z == 0) {
+				continue;
+			}
+
+			model["map_markers"].Add(new ModelObject(id) {
+				["type"] = type,
+				["zone"] = zone,
+				["sub_map"] = sub_map,
+				["order"] = order,
+				["x"] = x / 1000.0,
+				["y"] = y / 1000.0,
+				["z"] = z / 1000.0,
+			});
+		}
 	}
 
 	private static void ParseRoeObjective(BinaryReader reader, ModelObject item) {

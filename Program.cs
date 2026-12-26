@@ -840,8 +840,8 @@ internal class Program {
 	private static void LoadBuffData() {
 		DisplayMessage("Loading buff data...");
 		try {
-			using var buffs = File.OpenRead(GetPath("ROM/287/81.DAT"));
-			using var buffsJa = File.OpenRead(GetPath("ROM/287/80.DAT"));
+			using var buffs = File.OpenRead(GetPath("ROM/119/57.DAT"));
+			using var buffsJa = File.OpenRead(GetPath("ROM/0/12.DAT"));
 			ResourceParser.ParseBuffs(buffs, buffsJa);
 		} catch {
 			DisplayError();

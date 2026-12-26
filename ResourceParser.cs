@@ -312,6 +312,37 @@ public static class ResourceParser {
 		}
 	}
 
+	public static void ParseBuffs(Stream stream, Stream streamja) {
+		const int length = 0x1800;
+		var data = new byte[0x280];
+		var dataja = new byte[0x280];
+		var count = (int) (stream.Length / length);
+		for (var i = 0; i < count; i++) {
+			stream.Position = streamja.Position = i * length;
+
+			stream.Read(data, 0, data.Length);
+			streamja.Read(dataja, 0, dataja.Length);
+
+			data.Decode();
+			dataja.Decode();
+
+			using var reader = new BinaryReader(new MemoryStream(data));
+			using var readerja = new BinaryReader(new MemoryStream(dataja));
+
+			var buff = new ModelObject(i);
+
+			reader.ReadInt16(); // ID, not always the same as the index
+			buff["can_cancel"] = reader.ReadByte() != 0;
+			buff["hide_timer"] = reader.ReadByte() != 0;
+			readerja.ReadBytes(0x04);
+
+			ParseStrings(reader, buff, [new("endesc", StringIndex.Name)]);
+			ParseStrings(readerja, buff, [new("jadesc", StringIndex.Name)]);
+
+			model["buffs"].Add(buff);
+		}
+	}
+
 	public static void ParseItems(Stream stream, Stream streamja) {
 		const int length = 0x1400;
 		var data = new byte[length];

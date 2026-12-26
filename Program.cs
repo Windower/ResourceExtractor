@@ -227,6 +227,7 @@ internal class Program {
 			LoadItemData(); // Items, Monstrosity
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
+			LoadBuffData(); // Buffs
 
 			ParseStringTables();
 			Console.WriteLine();
@@ -828,6 +829,20 @@ internal class Program {
 		try {
 			using var blueMagic = File.OpenRead(GetPath("ROM/165/113.DAT"));
 			ResourceParser.ParseBlueMagic(blueMagic);
+		} catch {
+			DisplayError();
+			throw;
+		}
+
+		DisplaySuccess();
+	}
+
+	private static void LoadBuffData() {
+		DisplayMessage("Loading buff data...");
+		try {
+			using var buffs = File.OpenRead(GetPath("ROM/119/57.DAT"));
+			using var buffsJa = File.OpenRead(GetPath("ROM/0/12.DAT"));
+			ResourceParser.ParseBuffs(buffs, buffsJa);
 		} catch {
 			DisplayError();
 			throw;

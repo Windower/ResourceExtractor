@@ -4,11 +4,11 @@ using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.Versioning;
 
-namespace ResourceExtractor; 
+namespace ResourceExtractor;
 
 [SupportedOSPlatform("windows")]
 public static class DxtParser {
-	public static Bitmap Parse(BinaryReader reader, ImageHeader header, bool ignoreAlpha = false) {
+	public static Bitmap Parse(ref SpanReader reader, ImageHeader header, bool ignoreAlpha = false) {
 		var format = (header.Type == ImageType.DXT2 || header.Type == ImageType.DXT4) ? PixelFormat.Format32bppPArgb : PixelFormat.Format32bppArgb;
 		var result = new Bitmap(header.Width, header.Height, format);
 		try {
@@ -19,7 +19,7 @@ public static class DxtParser {
 				var buffer = (byte*) raw.Scan0;
 
 				for (var texel = 0; texel < texelBlockCount; ++texel) {
-					var texelBlock = ReadTexelBlock(reader, header.Type);
+					var texelBlock = ReadTexelBlock(ref reader, header.Type);
 					var pixelOffsetX = 4 * (texel % (header.Width / 4));
 					var pixelOffsetY = 4 * (texel / (header.Width / 4)) * (raw.Stride / 4);
 
@@ -45,17 +45,17 @@ public static class DxtParser {
 		return result;
 	}
 
-	private static Color[] ReadTexelBlock(BinaryReader reader, ImageType type) {
+	private static Color[] ReadTexelBlock(ref SpanReader reader, ImageType type) {
 		var alphaBlock = 0ul;
 
 		if (type == ImageType.DXT2 || type == ImageType.DXT3 || type == ImageType.DXT4 || type == ImageType.DXT5) {
-			alphaBlock = reader.ReadUInt64();
+			alphaBlock = reader.ReadU64();
 		} else if (type != ImageType.DXT1) {
 			throw new InvalidDataException(FormattableString.Invariant($"Format {type} not recognized."));
 		}
 
-		var c0 = reader.ReadUInt16();
-		var c1 = reader.ReadUInt16();
+		var c0 = reader.ReadU16();
+		var c1 = reader.ReadU16();
 		var colors = new Color[4];
 		colors[0] = DecodeRGB565(c0);
 		colors[1] = DecodeRGB565(c1);
@@ -66,7 +66,7 @@ public static class DxtParser {
 			colors[2] = Color.FromArgb((colors[0].R + colors[1].R) / 2, (colors[0].G + colors[1].G) / 2, (colors[0].B + colors[1].B) / 2);
 			colors[3] = Color.Transparent;
 		}
-		var CompressedColor = reader.ReadUInt32();
+		var CompressedColor = reader.ReadU32();
 		var DecodedColors = new Color[16];
 		for (var i = 0; i < 16; ++i) {
 			if (type == ImageType.DXT2 || type == ImageType.DXT3 || type == ImageType.DXT4 || type == ImageType.DXT5) {

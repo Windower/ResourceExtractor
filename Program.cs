@@ -621,6 +621,8 @@ internal class Program {
 
 		InitializeOutDirectory(args);
 		DisplayMessage($"  -> {OutDir}");
+
+		Ftable = File.ReadAllBytes(GetPath("FTABLE.DAT"));
 	}
 
 	private static void InitializeBaseDirectory(string[] args) {
@@ -641,7 +643,7 @@ internal class Program {
 				message = windows ? "Unable to locate Final Fantasy XI installation." : "No path provided";
 			} else if (!Directory.Exists(FfxiDir)) {
 				message = $"Path \"{FfxiDir}\" not found.";
-			} else if (!File.Exists(Path.Combine(FfxiDir, "FTABLE.DAT"))) {
+			} else if (!File.Exists(GetPath("FTABLE.DAT"))) {
 				message = $"Path \"{FfxiDir}\" is not a valid FFXI path.";
 			}
 		} catch {
@@ -799,9 +801,9 @@ internal class Program {
 			};
 
 			foreach (var (en, ja) in ids) {
-				using var streamEn = File.Open(GetPath(en), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-				using var streamJa = File.Open(GetPath(ja), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-				ResourceParser.ParseItems(streamEn, streamJa);
+				var bytesEn = File.ReadAllBytes(GetPath(en));
+				var bytesJa = File.ReadAllBytes(GetPath(ja));
+				ResourceParser.ParseItems(bytesEn, bytesJa);
 			}
 		} finally {
 			DisplayResult(model["items"].Count != 0);
@@ -811,8 +813,7 @@ internal class Program {
 	private static void LoadMainData() {
 		DisplayMessage("Loading main data stream...");
 		try {
-			using var file = File.OpenRead(GetPath("ROM/118/114.DAT"));
-			ResourceParser.ParseMainStream(file);
+			ResourceParser.ParseMainStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
 		} catch {
 			DisplayError();
 			throw;
@@ -836,8 +837,7 @@ internal class Program {
 	private static void LoadBlueMagicData() {
 		DisplayMessage("Loading blue magic data...");
 		try {
-			using var blueMagic = File.OpenRead(GetPath("ROM/165/113.DAT"));
-			ResourceParser.ParseBlueMagic(blueMagic);
+			ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
 		} catch {
 			DisplayError();
 			throw;
@@ -860,8 +860,9 @@ internal class Program {
 			ModelObject[] parsed = null;
 
 			foreach (var filepair in DatLut.GetValueOrDefault(name) ?? []) {
-				using var stream = File.OpenRead(GetPath(filepair.Key));
-				var single = DatParser.Parse(stream, filepair.Value).ToArray();
+				var bytes = File.ReadAllBytes(GetPath(filepair.Key));
+				var reader = new SpanReader(bytes);
+				var single = DatParser.Parse(reader, filepair.Value).ToArray();
 				if (parsed == null) {
 					parsed = single;
 					continue;
@@ -926,11 +927,9 @@ internal class Program {
 		Path.Combine(FfxiDir, relative);
 
 	public static string GetPath(int id) {
-		var ftable = Path.Combine(FfxiDir, "FTABLE.DAT");
-
-		using var fstream = File.OpenRead(ftable);
-		fstream.Position = id * 2;
-		var file = fstream.ReadByte() | fstream.ReadByte() << 8;
+		var reader = new SpanReader(Ftable);
+		reader.Seek(id * 2);
+		var file = reader.ReadU16();
 		var relative = Path.Combine("ROM", $"{file >> 7}", $"{file & 0x7F}.DAT");
 		return GetPath(relative);
 	}
@@ -978,4 +977,6 @@ internal class Program {
 		Console.CursorLeft = Console.BufferWidth - result.Length - 2;
 		DisplayMessage($"[{result}]", color);
 	}
+
+	private static byte[] Ftable;
 }

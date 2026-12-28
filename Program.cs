@@ -335,19 +335,23 @@ internal class Program {
 			// Add categories to key items and synchronize IDs between languages for key items
 			var category = "";
 			var keyItems = new Dictionary<int, ModelObject>();
-			for (var i = model["key_items"].Count - 1; i >= 0; --i) {
-				var ki = model["key_items"][i];
-				if (ki.English.StartsWith('-')) {
-					category = ki.English[1..];
-				} else if ((int) ki["id_en"] != 0) {
-					var en = keyItems.TryGetValue((int) ki["id_en"], out var entry_en) ? entry_en : new ModelObject((int) ki["id_en"]);
-					en.English = ki.English;
-					en["category"] = category;
-					keyItems[en.Id] = en;
+			foreach (var ki in model["key_items"].AsEnumerable().Reverse()) {
+				var idEn = (int?) ki.GetValueOrDefault("id_en");
+				var idJa = (int?) ki["id_ja"];
+
+				if (ki.English is not null) {
+					if (ki.English.StartsWith('-')) {
+						category = ki.English[1..];
+					} else if (idEn is not (null or 0)) {
+						var en = keyItems.GetValueOrDefault(idEn.Value, new ModelObject(idEn.Value));
+						en.English = ki.English;
+						en["category"] = category;
+						keyItems[en.Id] = en;
+					}
 				}
 
-				if ((int) ki["id_ja"] != 0) {
-					var ja = keyItems.TryGetValue((int) ki["id_ja"], out var entry_ja) ? entry_ja : new ModelObject((int) ki["id_ja"]);
+				if (idJa is not (null or 0)) {
+					var ja = keyItems.GetValueOrDefault(idJa.Value, new ModelObject(idJa.Value));
 					ja.Japanese = ki.Japanese;
 					keyItems[(int) ki["id_ja"]] = ja;
 				}
@@ -576,6 +580,8 @@ internal class Program {
 			foreach (var mount in model["mounts"]) {
 				mount["prefix"] = "/mount";
 			}
+
+			model["weather"].RemoveAll(weather => weather.Id >= 20);
 
 			success = true;
 		} finally {
@@ -853,15 +859,18 @@ internal class Program {
 
 			foreach (var filepair in DatLut.GetValueOrDefault(name) ?? []) {
 				using var stream = File.OpenRead(GetPath(filepair.Key));
-				var single = DatParser.Parse(stream, filepair.Value);
+				var single = DatParser.Parse(stream, filepair.Value).ToArray();
 				if (parsed == null) {
-					parsed = [.. single];
+					parsed = single;
 					continue;
 				}
 
-				foreach (var (parsedEntry, singleEntry) in parsed.Zip(single)) {
-					parsedEntry.Merge(singleEntry);
-				}
+				parsed = [.. Pad(parsed, single.Length)
+					.Zip(Pad(single, parsed.Length))
+					.Select(zip => zip.First.Merge(zip.Second))];
+
+				static IEnumerable<ModelObject> Pad(ModelObject[] array, int length) =>
+					array.Concat(Enumerable.Range(1, Math.Max(length - array.Length, 0)).Select(id => new ModelObject(-id)));
 			}
 
 			if (parsed == null) {
@@ -874,11 +883,7 @@ internal class Program {
 				}
 			} else {
 				for (var i = 0; i < parsed.Length; ++i) {
-					var obj = new ModelObject(i);
-
-					obj.Merge(parsed[i]);
-
-					model[name].Add(obj);
+					model[name].Add(new ModelObject(i).Merge(parsed[i]));
 				}
 			}
 

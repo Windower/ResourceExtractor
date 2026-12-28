@@ -6,7 +6,7 @@ using System.Reflection;
 
 namespace ResourceExtractor;
 
-public class ModelObject(int id) : IDictionary<string, object> {
+public class ModelObject(int id) : IDictionary<string, object>, IReadOnlyDictionary<string, object> {
 	private readonly IDictionary<string, object> map = new Dictionary<string, object>();
 
 	[FieldInfo("id")]
@@ -41,7 +41,7 @@ public class ModelObject(int id) : IDictionary<string, object> {
 	public void Remove(string key) =>
 		map.Remove(key);
 
-	public void Merge(ModelObject other) {
+	public ModelObject Merge(ModelObject other) {
 		foreach (var field in Fields) {
 			var value = field.Property.GetValue(other);
 			if (value is not null) {
@@ -51,13 +51,11 @@ public class ModelObject(int id) : IDictionary<string, object> {
 		foreach (var pair in other) {
 			map[pair.Key] = pair.Value;
 		}
+		return this;
 	}
 
 	public bool ContainsKey(string key) =>
 		map.ContainsKey(key);
-
-	public bool TryGetValue(string key, out object result) =>
-		map.TryGetValue(key, out result);
 
 	public static readonly Field[] Fields = [.. typeof(ModelObject).GetProperties()
 		.Select(property => new Field(property, property.GetCustomAttribute<FieldInfoAttribute>()))
@@ -79,22 +77,20 @@ public class ModelObject(int id) : IDictionary<string, object> {
 	private static string MakeFieldName(string input) =>
 		new([.. input.SelectMany(c => Char.IsUpper(c) ? new[] { '_', Char.ToLowerInvariant(c) } : [c]).Skip(1)]);
 
-	IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() =>
-		map.GetEnumerator();
+	public bool TryGetValue(string key, out object result) => map.TryGetValue(key, out result);
+	IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() => map.GetEnumerator();
 
-	IEnumerator IEnumerable.GetEnumerator() =>
-		map.GetEnumerator();
-
-	public ICollection<string> Keys => map.Keys;
-	public int Count => map.Count;
-	public void CopyTo(KeyValuePair<string, object>[] array, int arrayIndex) =>
-		map.CopyTo(array, arrayIndex);
-
+	public ICollection<string> Keys => throw new NotSupportedException();
+	public int Count => throw new NotSupportedException();
+	public void CopyTo(KeyValuePair<string, object>[] array, int arrayIndex) => throw new NotSupportedException();
 	public ICollection<object> Values => throw new NotSupportedException();
 	public bool IsReadOnly => throw new NotSupportedException();
 	public void Add(KeyValuePair<string, object> item) => throw new NotSupportedException();
-	bool IDictionary<string, object>.Remove(string key) => throw new NotSupportedException();
 	public void Clear() => throw new NotSupportedException();
 	public bool Contains(KeyValuePair<string, object> item) => throw new NotSupportedException();
 	bool ICollection<KeyValuePair<string, object>>.Remove(KeyValuePair<string, object> item) => throw new NotSupportedException();
+	IEnumerator IEnumerable.GetEnumerator() => throw new NotSupportedException(); 
+	bool IDictionary<string, object>.Remove(string key) => throw new NotSupportedException();
+	IEnumerable<string> IReadOnlyDictionary<string, object>.Keys => throw new NotSupportedException();
+	IEnumerable<object> IReadOnlyDictionary<string, object>.Values => throw new NotSupportedException();
 }

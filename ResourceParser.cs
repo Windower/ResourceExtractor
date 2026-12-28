@@ -295,32 +295,28 @@ public static class ResourceParser {
 		}
 	}
 
-	public static void ParseBuffs(Stream stream, Stream streamja) {
+	public static void ParseBuffs(Span<byte> bytesEn, Span<byte> bytesJa) {
 		const int length = 0x1800;
-		var data = new byte[0x280];
-		var dataja = new byte[0x280];
-		var count = (int) (stream.Length / length);
+		var count = bytesEn.Length / length;
 		for (var i = 0; i < count; i++) {
-			stream.Position = streamja.Position = i * length;
+			var dataEn = bytesEn.Slice(i * length, 0x280);
+			var dataJa = bytesJa.Slice(i * length, 0x280);
 
-			stream.Read(data, 0, data.Length);
-			streamja.Read(dataja, 0, dataja.Length);
+			dataEn.Decode();
+			dataJa.Decode();
 
-			data.Decode();
-			dataja.Decode();
+			var readerEn = new SpanReader(dataEn);
+			var readerJa = new SpanReader(dataJa);
 
-			using var reader = new BinaryReader(new MemoryStream(data));
-			using var readerja = new BinaryReader(new MemoryStream(dataja));
+			readerEn.ReadI16(); // ID, not always the same as the index
+			var buff = new ModelObject(i) {
+				["can_cancel"] = readerEn.ReadU8() != 0,
+				["hide_timer"] = readerEn.ReadU8() != 0,
+			};
+			readerJa.Skip(0x04);
 
-			var buff = new ModelObject(i);
-
-			reader.ReadInt16(); // ID, not always the same as the index
-			buff["can_cancel"] = reader.ReadByte() != 0;
-			buff["hide_timer"] = reader.ReadByte() != 0;
-			readerja.ReadBytes(0x04);
-
-			ParseStrings(reader, buff, [new("endesc", StringIndex.Name)]);
-			ParseStrings(readerja, buff, [new("jadesc", StringIndex.Name)]);
+			ParseStrings(ref readerEn, buff, [new("endesc", StringIndex.Name)]);
+			ParseStrings(ref readerJa, buff, [new("jadesc", StringIndex.Name)]);
 
 			model["buffs"].Add(buff);
 		}

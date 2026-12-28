@@ -4,8 +4,8 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace ResourceExtractor;
 
@@ -75,57 +75,54 @@ public static class ResourceParser {
 		public BlockType Type => (BlockType) (size & 0x7F);
 	}
 
-	public static void ParseMainStream(Stream stream) {
-		var header = stream.Read<Header>();
-		var block = stream.Position;
+	public static void ParseMainStream(Span<byte> bytes) {
+		var reader = new SpanReader(bytes);
+		var header = reader.Read<Header>();
 
 		if (header.Type != BlockType.ContainerBegin) {
 			throw new InvalidDataException();
 		}
 
-		stream.Position = block + header.Size;
+		reader.Skip(header.Size);
 
 		while (header.Type != BlockType.ContainerEnd) {
-			header = stream.Read<Header>();
-			block = stream.Position;
+			header = reader.Read<Header>();
+			var block = reader.Position;
 
-			LoadStreamItem(stream, header);
-			stream.Position = block + header.Size;
+			LoadStreamItem(ref reader, header);
+			reader.Seek(block + header.Size);
 		}
 	}
 
-	private static void LoadStreamItem(Stream stream, Header header) {
+	private static void LoadStreamItem(ref SpanReader reader, Header header) {
 		switch (header.Type) {
 			case BlockType.ContainerEnd:
 				break;
 			case BlockType.ContainerBegin:
-				stream.Position -= Marshal.SizeOf<Header>();
-				ParseMainStream(stream);
+				reader.Skip(-Unsafe.SizeOf<Header>());
+				ParseMainStream(reader.Remaining());
 				break;
 			case BlockType.SpellData:
-				ParseSpells(stream, header.Size);
+				ParseSpells(reader.Remaining(), header.Size);
 				break;
 			case BlockType.AbilityData:
-				ParseAbilities(stream, header.Size);
-				break;
-			default:
-				Trace.WriteLine(FormattableString.Invariant($"Unknown type [{(int) header.Type:X2}] for ID {header.Id}"));
+				ParseAbilities(reader.Remaining(), header.Size);
 				break;
 		}
 	}
 
-	private static ModelObject ParseAbility(BinaryReader reader) {
-		var action = new ModelObject(reader.ReadInt16()) {
-			["type"] = (AbilityType) reader.ReadByte(),
-			["element"] = reader.ReadByte() & 0x07,
-			["icon_id"] = reader.ReadInt16(),
-			["mp_cost"] = reader.ReadInt16(),
-			["recast_id"] = reader.ReadInt16(),
-			["targets"] = reader.ReadInt16(),
-			["tp_cost"] = reader.ReadInt16(),
-			["_unknown0"] = reader.ReadBytes(0x01), // 0x12 for Ready, 0x16 for Ward, 0x17 for Effusion, 0x00 for every other valid ability
-			["monster_level"] = reader.ReadSByte(),
-			["range"] = reader.ReadSByte() % 0xF
+	private static ModelObject ParseAbility(ref SpanReader reader) {
+		var action = new ModelObject(reader.ReadI16()) {
+			["type"] = (AbilityType) reader.ReadU8(),
+			["element"] = reader.ReadU8() & 0x07,
+			["icon_id"] = reader.ReadI16(),
+			["mp_cost"] = reader.ReadI16(),
+			["recast_id"] = reader.ReadI16(),
+			["targets"] = reader.ReadI16(),
+			["tp_cost"] = reader.ReadI16(),
+			["_unknown0"] = reader.ReadU8(), // 0x12 for Ready, 0x16 for Ward, 0x17 for Effusion, 0x00 for every other valid ability
+			["monster_level"] = reader.ReadI8(),
+			["range"] = reader.ReadI8() % 0xF
 		};
 
 		// Derived data
@@ -138,25 +135,17 @@ public static class ResourceParser {
 		return action;
 	}
 
-	private static void ParseAbilities(Stream stream, int length) {
+	private static void ParseAbilities(Span<byte> bytes, int length) {
 		var recasts = new Dictionary<int, ModelObject>();
 
-		var data = new byte[0x30];
-		for (var i = 0; i < length / data.Length; ++i) {
-			stream.Read(data, 0, data.Length);
-			var b2 = data[2];
-			var b11 = data[11];
-			var b12 = data[12];
+		const int dataLength = 0x30;
+		for (var offset = 0; offset < length; offset += dataLength) {
+			var data = bytes.Slice(offset, dataLength);
 
 			data.Decode();
 
-			data[2] = b2;
-			data[11] = b11;
-			data[12] = b12;
-
-			using var mstream = new MemoryStream(data);
-			using var reader = new BinaryReader(mstream, Encoding.ASCII, true);
-			var action = ParseAbility(reader);
+			var reader = new SpanReader(data);
+			var action = ParseAbility(ref reader);
 			if (action == null) {
 				continue;
 			}
@@ -178,23 +167,15 @@ public static class ResourceParser {
 		model["ability_recasts"].AddRange(recasts.Select(kvp => kvp.Value));
 	}
 
-	private static void ParseSpells(Stream stream, int length) {
-		var data = new byte[0x64];
-		for (var i = 0; i < length / data.Length; ++i) {
-			stream.Read(data, 0, data.Length);
-			var b2 = data[2];
-			var b11 = data[11];
-			var b12 = data[12];
+	private static void ParseSpells(Span<byte> bytes, int length) {
+		const int dataLength = 0x64;
+		for (var offset = 0; offset < length; offset += dataLength) {
+			var data = bytes.Slice(offset, dataLength);
 
 			data.Decode();
 
-			data[2] = b2;
-			data[11] = b11;
-			data[12] = b12;
-
-			using var mstream = new MemoryStream(data);
-			using var reader = new BinaryReader(mstream, Encoding.ASCII, true);
-			var spell = ParseSpell(reader);
+			var reader = new SpanReader(data);
+			var spell = ParseSpell(ref reader);
 			if (spell == null) {
 				continue;
 			}
@@ -203,29 +184,31 @@ public static class ResourceParser {
 		}
 	}
 
-	private static ModelObject ParseSpell(BinaryReader reader) {
-		var id = reader.ReadInt16();
+	private static ModelObject ParseSpell(ref SpanReader reader) {
+		var id = reader.ReadI16();
 		if (id == 0) {
 			return null;
 		}
 
 		var spell = new ModelObject(id) {
-			["type"] = (MagicType) reader.ReadInt16(),
-			["element"] = reader.ReadByte(),
-			["_padding0"] = reader.ReadBytes(0x01),
-			["targets"] = reader.ReadUInt16(),
-			["skill"] = reader.ReadInt16(),
-			["mp_cost"] = reader.ReadInt16(),
-			["cast_time"] = reader.ReadByte() / 4.0
+			["type"] = (MagicType) reader.ReadI16(),
+			["element"] = reader.ReadU8(),
 		};
 
-		var recast = reader.ReadByte();
+		reader.Skip(0x01);
+
+		spell["targets"] = reader.ReadU16();
+		spell["skill"] = reader.ReadI16();
+		spell["mp_cost"] = reader.ReadI16();
+		spell["cast_time"] = reader.ReadU8() / 4.0;
+
+		var recast = reader.ReadU8();
 		spell["recast"] = recast < 0xB0 || recast % 0x10 != 0
 			? recast / 4.0
 			: 300 - (recast / 0x10 - 0xB) * 60;
 		var levels = new Dictionary<int, int>();
 		for (var job = 0; job < 0x18; ++job) {
-			var level = reader.ReadInt16();
+			var level = reader.ReadI16();
 			if (level != -1) {
 				levels[job] = level;
 			}
@@ -237,54 +220,54 @@ public static class ResourceParser {
 		spell["levels"] = levels;
 
 		// SE changed spell recast times in memory to be indexed by spell ID, not recast ID
-		spell["_oldrecast"] = reader.ReadInt16(); // old spell["recast_id"]
+		spell["_oldrecast"] = reader.ReadI16(); // old spell["recast_id"]
 		spell["recast_id"] = spell.Id;
 
-		spell["icon_id_nq"] = reader.ReadInt16();
-		spell["icon_id"] = reader.ReadInt16();
-		spell["requirements"] = reader.ReadByte();
-		var range = reader.ReadByte();
+		spell["icon_id_nq"] = reader.ReadI16();
+		spell["icon_id"] = reader.ReadI16();
+		spell["requirements"] = reader.ReadU8();
+		var range = reader.ReadU8();
 		spell["range"] = range == 15 ? 0 : range;
 
 		// AoE information?
-		spell["_aoe_range"] = reader.ReadByte(); // spell["aoe_range"] : 11 for uncastable AOE enfeebling. 15 for self target spells
-		spell["_target_shape"] = reader.ReadByte(); // spell["target_shape"] : Target type. 1 for centered on target. 2 for conal. 3 for 
-		spell["_cursor_behavior"] = reader.ReadByte(); // spell["cursor_behavior"] : 1 for self-target non-AoE, 2 for self-target AoE, 5 for self-target AoE that needs an enemy in range, 6 for Geomancy, 8 for Enemy, etc.
-		reader.ReadBytes(0x03);
+		spell["_aoe_range"] = reader.ReadU8(); // spell["aoe_range"] : 11 for uncastable AOE enfeebling. 15 for self target spells
+		spell["_target_shape"] = reader.ReadU8(); // spell["target_shape"] : Target type. 1 for centered on target. 2 for conal. 3 for 
+		spell["_cursor_behavior"] = reader.ReadU8(); // spell["cursor_behavior"] : 1 for self-target non-AoE, 2 for self-target AoE, 5 for self-target AoE that needs an enemy in range, 6 for Geomancy, 8 for Enemy, etc.
+		reader.Skip(0x03);
 
 		// Unknown bytes
-		spell["_unknown12"] = reader.ReadByte(); // The first and eighth bits are used. 0, 1, 128, and 129 are observed. They're systematic but I can't see what the covariate is.
-		spell["_unknown13"] = reader.ReadByte(); // 
+		spell["_unknown12"] = reader.ReadU8(); // The first and eighth bits are used. 0, 1, 128, and 129 are observed. They're systematic but I can't see what the covariate is.
+		spell["_unknown13"] = reader.ReadU8(); // 
 
 		// Another requirements field?
-		spell["_unknown14"] = reader.ReadByte(); // 128 if the spell can be stacked with Accession. Seems redundant with the "requirements" field. Takes no other values.
-		spell["_unknown15"] = reader.ReadByte(); // 1 for Manifestation, 2 for Enlightenment, 4 for Embrava, 8 for Meteor, 16 for Geo-spells, 32 for -ra spells, 64 for spells that take all MP (Full Cure and Death)
+		spell["_unknown14"] = reader.ReadU8(); // 128 if the spell can be stacked with Accession. Seems redundant with the "requirements" field. Takes no other values.
+		spell["_unknown15"] = reader.ReadU8(); // 1 for Manifestation, 2 for Enlightenment, 4 for Embrava, 8 for Meteor, 16 for Geo-spells, 32 for -ra spells, 64 for spells that take all MP (Full Cure and Death)
 
 		//Unknown section
-		//reader.ReadBytes(0x0A);
-		spell["_unknown16"] = reader.ReadByte();
-		spell["_unknown17"] = reader.ReadByte();
-		spell["_unknown18"] = reader.ReadByte();
-		spell["_unknown19"] = reader.ReadByte();
-		spell["_unknown20"] = reader.ReadByte();
-		spell["_unknown21"] = reader.ReadByte();
-		spell["_unknown22"] = reader.ReadByte();
-		spell["_unknown23"] = reader.ReadByte();
-		spell["_unknown24"] = reader.ReadByte();
-		spell["_unknown25"] = reader.ReadByte();
-		spell["_unknown26"] = reader.ReadUInt16(); // Always 0x0000
+		//reader.ReadData(0x0A);
+		spell["_unknown16"] = reader.ReadU8();
+		spell["_unknown17"] = reader.ReadU8();
+		spell["_unknown18"] = reader.ReadU8();
+		spell["_unknown19"] = reader.ReadU8();
+		spell["_unknown20"] = reader.ReadU8();
+		spell["_unknown21"] = reader.ReadU8();
+		spell["_unknown22"] = reader.ReadU8();
+		spell["_unknown23"] = reader.ReadU8();
+		spell["_unknown24"] = reader.ReadU8();
+		spell["_unknown25"] = reader.ReadU8();
+		spell["_unknown26"] = reader.ReadU16(); // Always 0x0000
 		Debug.Assert((ushort)spell["_unknown26"] == 0);
 
 		// These next 3 bytes indicate whether a spell is accessible through Gifts for specific jobs.
-		reader.ReadByte(); // spells["gift_spell_flags"] : 0x08 WHM, 0x10 BLM, 0x20 RDM, 0x80 PLD
-		reader.ReadByte(); // spells["gift_spell_flags"] : 0x01 DRK, 0x04 BRD, 0x20 NIN
-		reader.ReadByte(); // spells["gift_spell_flags"] : 0x10 SCH, 0x20 GEO, 0x40 RUN
+		reader.Skip(1); // spells["gift_spell_flags"] : 0x08 WHM, 0x10 BLM, 0x20 RDM, 0x80 PLD
+		reader.Skip(1); // spells["gift_spell_flags"] : 0x01 DRK, 0x04 BRD, 0x20 NIN
+		reader.Skip(1); // spells["gift_spell_flags"] : 0x10 SCH, 0x20 GEO, 0x40 RUN
 
-		var trail = reader.ReadBytes(0x4); // 0x00000000
+		var trail = reader.ReadSpan<byte>(0x4); // 0x00000000
 		foreach (var b in trail) {
 			Debug.Assert(b == 0);
 		}
-		Debug.Assert(reader.ReadSByte() == -1); // 0xFF, last byte
+		Debug.Assert(reader.ReadI8() == -1); // 0xFF, last byte
 
 		// Derived data
 		spell["prefix"] = ((MagicType) spell["type"]).Prefix();
@@ -292,16 +275,16 @@ public static class ResourceParser {
 		return spell;
 	}
 
-	public static void ParseBlueMagic(Stream stream) {
+	public static void ParseBlueMagic(Span<byte> bytes) {
 		var spells = model["spells"].Where(spell => spell.Id is >= 0x200 and < 0x300).ToDictionary(spell => spell.Id);
-		using var reader = new BinaryReader(stream);
-		while (reader.BaseStream.Position != reader.BaseStream.Length) {
-			var id = 0x200 + reader.ReadByte();
-			var points = reader.ReadSByte(); // -1 = no spell, 0 = Unbridled Learning
-			reader.ReadByte(); // ID dupe
-			reader.ReadByte(); // Monster type
-			reader.ReadSByte(); // Level
-			var physical = reader.ReadByte() == 1;
+		var reader = new SpanReader(bytes);
+		while (!reader.Consumed) {
+			var id = 0x200 + reader.ReadU8();
+			var points = reader.ReadI8(); // -1 = no spell, 0 = Unbridled Learning
+			reader.ReadU8(); // ID dupe
+			reader.ReadU8(); // Monster type
+			reader.ReadI8(); // Level
+			var physical = reader.ReadU8() == 1;
 
 			if (points == -1 || !spells.TryGetValue(id, out var spell)) {
 				continue;
@@ -343,342 +326,344 @@ public static class ResourceParser {
 		}
 	}
 
-	public static void ParseItems(Stream stream, Stream streamja) {
+	public static void ParseItems(Span<byte> bytesEn, Span<byte> bytesJa) {
 		const int length = 0x1400;
-		var data = new byte[length];
-		var dataja = new byte[length];
-		var count = (int) (stream.Length / length);
+		var count = bytesEn.Length / length;
 		for (var i = 0; i < count; i++) {
-			stream.Position = streamja.Position = i * length;
+			var start = i * length;
+			var end = start + length;
+			var dataEn = bytesEn[start .. end];
+			var dataJa = bytesJa[start .. end];
 
-			stream.Read(data, 0, data.Length);
-			streamja.Read(dataja, 0, dataja.Length);
+			dataEn.RotateRight(5);
+			dataJa.RotateRight(5);
 
-			data.RotateRight(5);
-			dataja.RotateRight(5);
+			var readerEn = new SpanReader(dataEn);
+			var readerJa = new SpanReader(dataJa);
 
-			using var stringstream = new MemoryStream(data);
-			using var stringstreamja = new MemoryStream(dataja);
-			using var reader = new BinaryReader(stringstream, Encoding.ASCII, true);
-			using var readerja = new BinaryReader(stringstreamja, Encoding.ASCII, true);
 			// The english and japanese stream contain the same main item data, so only one stream is needed here
 			// The only difference is in the string handling, hence readerja is still needed later
-			var item = ParseItem(reader);
+			var item = ParseItem(ref readerEn);
 			if (item == null) {
 				continue;
 			}
 
 			// Advance the japanese stream's position to the same as the english one for string parsing
-			stringstreamja.Position = stringstream.Position;
+			readerJa.Seek(readerEn.Position);
 
 			// Parse strings
 			if (item.Id >= 0xE000 && item.Id < 0xF000) {
 				item.Id -= 0xE000;
 
-				ParseStrings(reader, item, Roe.English);
-				ParseStrings(readerja, item, Roe.Japanese);
+				ParseStrings(ref readerEn, item, Roe.English);
+				ParseStrings(ref readerJa, item, Roe.Japanese);
 
 				model["roe_objectives"].Add(item);
 			} else if (item.Id >= 0xF000 && item.Id < 0xF200) {
 				item.Id -= 0xF000;
 
-				ParseStrings(reader, item, Basic.English);
-				ParseStrings(readerja, item, Basic.Japanese);
+				ParseStrings(ref readerEn, item, Basic.English);
+				ParseStrings(ref readerJa, item, Basic.Japanese);
 
 				model["monstrosity"].Add(item);
 			} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
 				item.Id -= 0xF200;
 
-				ParseStrings(reader, item, Basic.English);
-				ParseStrings(readerja, item, Basic.Japanese);
+				ParseStrings(ref readerEn, item, Basic.English);
+				ParseStrings(ref readerJa, item, Basic.Japanese);
 
 				model["roe_categories"].Add(item);
 			} else {
-				ParseStrings(reader, item, Full.English);
-				ParseStrings(readerja, item, Full.Japanese);
+				ParseStrings(ref readerEn, item, Full.English);
+				ParseStrings(ref readerJa, item, Full.Japanese);
 
 				model["items"].Add(item);
 			}
 		}
 	}
 
-	private static ModelObject ParseItem(BinaryReader reader) {
-		var id = reader.ReadUInt16();
+	private static ModelObject ParseItem(ref SpanReader reader) {
+		var id = reader.ReadU16();
 		if (id is 0) {
 			return null;
 		}
 
 		var item = new ModelObject(id);
 
-		reader.ReadBytes(0x02); // Unknown 02 - 03 (possibly for future expansion of ID)
+		reader.Skip(0x02); // Unknown 02 - 03 (possibly for future expansion of ID)
 
 		if (item.Id >= 0xE000 && item.Id < 0xF000) {
-			ParseRoeObjective(reader, item);
+			ParseRoeObjective(ref reader, item);
 		} else if (item.Id >= 0xF000 && item.Id < 0xF200) {
-			ParseMonstrosityItem(reader, item);
+			ParseMonstrosityItem(ref reader, item);
 		} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
-			ParseRoeCategory(reader, item);
+			ParseRoeCategory(ref reader, item);
+		} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
+			ParseMapMarkers(ref reader);
+			return null;
 		} else if (item.Id == 0xFFFF) {
-			ParseGilItem(reader, item);
+			ParseGilItem(ref reader, item);
 		} else {
-			ParseRealItem(reader, item);
+			ParseRealItem(ref reader, item);
 		}
 
 		return item;
 	}
 
-	private static void ParseRealItem(BinaryReader reader, ModelObject item) {
-		item["flags"] = reader.ReadUInt16();
-		reader.ReadBytes(0x02); // Unknown
-		item["stack"] = reader.ReadUInt16();
-		item["type"] = reader.ReadUInt16();
-		item["_sort"] = reader.ReadUInt16(); // AH sorting value, resource ID/Subtype for automaton items
-		item["targets"] = reader.ReadUInt16();
+	private static void ParseRealItem(ref SpanReader reader, ModelObject item) {
+		item["flags"] = reader.ReadU16();
+		reader.Skip(0x02); // Unknown
+		item["stack"] = reader.ReadU16();
+		item["type"] = reader.ReadU16();
+		item["_sort"] = reader.ReadU16(); // AH sorting value, resource ID/Subtype for automaton items
+		item["targets"] = reader.ReadU16();
 
 		if (item.Id < 0x1000) {
-			ParseGeneralItem(reader, item);
+			ParseGeneralItem(ref reader, item);
 		} else if (item.Id < 0x2000) {
-			ParseUsableItem(reader, item);
+			ParseUsableItem(ref reader, item);
 		} else if (item.Id < 0x2200) {
-			ParseAutomatonItem(reader, item);
+			ParseAutomatonItem(ref reader, item);
 		} else if (item.Id < 0x2800) {
-			ParseGeneralItem(reader, item);
+			ParseGeneralItem(ref reader, item);
 		} else if (item.Id < 0x4000) {
-			ParseArmorItem(reader, item);
+			ParseArmorItem(ref reader, item);
 		} else if (item.Id < 0x5A00) {
-			ParseWeaponItem(reader, item);
+			ParseWeaponItem(ref reader, item);
 		} else if (item.Id < 0x7000) {
-			ParseArmorItem(reader, item);
+			ParseArmorItem(ref reader, item);
 		} else if (item.Id < 0x7400) {
-			ParseMazeItem(reader, item);
+			ParseMazeItem(ref reader, item);
 		} else if (item.Id < 0x7800) {
-			ParseInstinctItem(reader, item);
+			ParseInstinctItem(ref reader, item);
 		} else if (item.Id < 0x7C00) {
-			ParseGeneralItem(reader, item);
+			ParseGeneralItem(ref reader, item);
 		} else {
 			throw new NotSupportedException("Unknown item ID range.");
 		}
 	}
 
-	private static void ParseGilItem(BinaryReader reader, ModelObject item) {
-		reader.ReadBytes(0x10); // Unknown 06 - 13
+	private static void ParseGilItem(ref SpanReader reader, ModelObject item) {
+		reader.Skip(0x10); // Unknown 06 - 13
 
 		item["category"] = "Gil";
 	}
 
-	private static void ParseGeneralItem(BinaryReader reader, ModelObject item) {
-		reader.ReadBytes(0x0C); // Unknown 10 - 1B
+	private static void ParseGeneralItem(ref SpanReader reader, ModelObject item) {
+		reader.Skip(0x0C); // Unknown 10 - 1B
 
 		item["category"] = "General";
 	}
 
-	private static void ParseWeaponItem(BinaryReader reader, ModelObject item) {
-		item["level"] = reader.ReadUInt16();
-		item["slots"] = reader.ReadUInt16();
-		item["races"] = reader.ReadUInt16();
-		reader.ReadBytes(0x02);
-		item["jobs"] = reader.ReadUInt32();
+	private static void ParseWeaponItem(ref SpanReader reader, ModelObject item) {
+		item["level"] = reader.ReadU16();
+		item["slots"] = reader.ReadU16();
+		item["races"] = reader.ReadU16();
+		reader.Skip(0x02);
+		item["jobs"] = reader.ReadU32();
 
-		var superior_level = reader.ReadByte();
+		var superior_level = reader.ReadU8();
 		if (superior_level > 0) {
 			item["superior_level"] = superior_level;
 		}
-		reader.ReadBytes(0x03); // Unknown 1D - 1F
-		item["damage"] = reader.ReadUInt16();
-		item["delay"] = reader.ReadInt16();
-		reader.ReadBytes(0x02); // Weapon DPS
-		item["skill"] = reader.ReadByte();
+		reader.Skip(0x03); // Unknown 1D - 1F
+		item["damage"] = reader.ReadU16();
+		item["delay"] = reader.ReadI16();
+		reader.Skip(0x02); // Weapon DPS
+		item["skill"] = reader.ReadU8();
 
-		reader.ReadBytes(0x05); // Unknown 27 - 2B, POLUtils claims that 0x27 is jug size, but seems incorrect
-		var max_charges = reader.ReadByte();
+		reader.Skip(0x05); // Unknown 27 - 2B, POLUtils claims that 0x27 is jug size, but seems incorrect
+		var max_charges = reader.ReadU8();
 		if (max_charges > 0) {
 			item["max_charges"] = max_charges;
 		}
-		var cast_time = reader.ReadByte() / 4.0;
+		var cast_time = reader.ReadU8() / 4.0;
 		if (cast_time > 0) {
 			item["cast_time"] = cast_time;
 		}
-		var cast_delay = reader.ReadUInt16();
+		var cast_delay = reader.ReadU16();
 		if (cast_delay > 0) {
 			item["cast_delay"] = cast_delay;
 		}
-		var recast_delay = reader.ReadUInt32();
+		var recast_delay = reader.ReadU32();
 		if (recast_delay > 0) {
 			item["recast_delay"] = recast_delay;
 		}
-		reader.ReadBytes(0x02); // Unknown 34 - 35
-		var item_level = reader.ReadByte();
+		reader.Skip(0x02); // Unknown 34 - 35
+		var item_level = reader.ReadU8();
 		if (item_level > 0) {
 			item["item_level"] = item_level;
 		}
 
-		reader.ReadBytes(0x05); // Unknown 37 - 3B
+		reader.Skip(0x05); // Unknown 37 - 3B
 
 		item["category"] = "Weapon";
 	}
 
-	private static void ParseArmorItem(BinaryReader reader, ModelObject item) {
-		item["level"] = reader.ReadUInt16();
-		item["slots"] = reader.ReadUInt16();
-		item["races"] = reader.ReadUInt16();
-		reader.ReadBytes(0x02);
-		item["jobs"] = reader.ReadUInt32();
-		var superior_level = reader.ReadByte();
+	private static void ParseArmorItem(ref SpanReader reader, ModelObject item) {
+		item["level"] = reader.ReadU16();
+		item["slots"] = reader.ReadU16();
+		item["races"] = reader.ReadU16();
+		reader.Skip(0x02);
+		item["jobs"] = reader.ReadU32();
+		var superior_level = reader.ReadU8();
 		if (superior_level > 0) {
 			item["superior_level"] = superior_level;
 		}
-		reader.ReadByte(); // Unknown 17
+		reader.ReadU8(); // Unknown 17
 
-		var shield_size = reader.ReadUInt16();
+		var shield_size = reader.ReadU16();
 		if (shield_size > 0) {
 			item["shield_size"] = shield_size;
 		}
-		var max_charges = reader.ReadByte();
+		var max_charges = reader.ReadU8();
 		if (max_charges > 0) {
 			item["max_charges"] = max_charges;
 		}
 
-		var cast_time = reader.ReadByte() / 4.0;
+		var cast_time = reader.ReadU8() / 4.0;
 		if (cast_time > 0) {
 			item["cast_time"] = cast_time;
 		}
-		var cast_delay = reader.ReadUInt16();
+		var cast_delay = reader.ReadU16();
 		if (cast_delay > 0) {
 			item["cast_delay"] = cast_delay;
 		}
-		var recast_delay = reader.ReadUInt32();
+		var recast_delay = reader.ReadU32();
 		if (recast_delay > 0) {
 			item["recast_delay"] = recast_delay;
 		}
-		reader.ReadBytes(0x02); // Unknown 24 - 25
-		var item_level = reader.ReadByte();
+		reader.Skip(0x02); // Unknown 24 - 25
+		var item_level = reader.ReadU8();
 		if (item_level > 0) {
 			item["item_level"] = item_level;
 		}
 
-		reader.ReadBytes(0x05); // Unknown 27 - 2B
+		reader.Skip(0x05); // Unknown 27 - 2B
 
 		item["category"] = "Armor";
 	}
 
-	private static void ParseUsableItem(BinaryReader reader, ModelObject item) {
-		item["cast_time"] = reader.ReadUInt16() / 4.0;
-		reader.ReadBytes(0x0A); // Unknown 12 - 1B, not entirely known 1A-1D or 1C-1F, https://gist["github"]["com"]/z16/b1678ffefc4a6e9d52d6
+	private static void ParseUsableItem(ref SpanReader reader, ModelObject item) {
+		item["cast_time"] = reader.ReadU16() / 4.0;
+		reader.Skip(0x0A); // Unknown 12 - 1B, not entirely known 1A-1D or 1C-1F, https://gist["github"]["com"]/z16/b1678ffefc4a6e9d52d6
 
 		item["category"] = "Usable";
 	}
 
-	private static void ParseAutomatonItem(BinaryReader reader, ModelObject item) {
-		item["slot"] = reader.ReadByte();
-		reader.ReadBytes(0x03); // Unknown 11 - 13, always zero
+	private static void ParseAutomatonItem(ref SpanReader reader, ModelObject item) {
+		item["slot"] = reader.ReadU8();
+		reader.Skip(0x03); // Unknown 11 - 13, always zero
 
-		var packed = reader.ReadUInt32();
+		var packed = reader.ReadU32();
 		item["elements"] = new ZeroList<uint>(Enumerable.Range(0, 8).Select(i => packed >> (i * 4) & 0xF));
 
-		reader.ReadBytes(0x04); // Unknown 18 - 1B, always zero
+		reader.Skip(0x04); // Unknown 18 - 1B, always zero
 
 		item["category"] = "Automaton";
 	}
 
-	private static void ParseMazeItem(BinaryReader reader, ModelObject item) {
-		reader.ReadBytes(0x44); // Unknown 0E - 53
+	private static void ParseMazeItem(ref SpanReader reader, ModelObject item) {
+		reader.Skip(0x44); // Unknown 0E - 53
 
 		item["category"] = "Maze";
 	}
 
-	private static void ParseInstinctItem(BinaryReader reader, ModelObject item) {
-		reader.ReadBytes(0x0C); // Unknown 10 - 1B, constant
-		item["cost"] = reader.ReadSByte(); // 1C, -1 = not implemented
-		reader.ReadBytes(0x0F); // Unknown 1D - 2B, always zero
+	private static void ParseInstinctItem(ref SpanReader reader, ModelObject item) {
+		reader.Skip(0x0C); // Unknown 10 - 1B, constant
+		item["cost"] = reader.ReadI8(); // 1C, -1 = not implemented
+		reader.Skip(0x0F); // Unknown 1D - 2B, always zero
 
 		item["category"] = "Instinct";
 	}
 
-	private static void ParseMonstrosityItem(BinaryReader reader, ModelObject item) {
+	private static void ParseMonstrosityItem(ref SpanReader reader, ModelObject item) {
 		var tp_moves = new Dictionary<ushort, sbyte>();
-		reader.ReadBytes(0x26); // 04 - 29: Index, padding, name, monster ecosystem
-		item["species"] = reader.ReadInt16();
-		reader.ReadBytes(0x04); // Unknown 2C - 2F
-		item["size"] = reader.ReadInt16();
-		reader.ReadBytes(0x02); // Unknown 32 - 33, always zero
+		reader.Skip(0x26); // 04 - 29: Index, padding, name, monster ecosystem
+		item["species"] = reader.ReadI16();
+		reader.Skip(0x04); // Unknown 2C - 2F
+		item["size"] = reader.ReadI16();
+		reader.Skip(0x02); // Unknown 32 - 33, always zero
 		for (var i = 0x00; i < 0x10; ++i) {
-			var move = reader.ReadUInt16();
-			var level = reader.ReadSByte();
+			var move = reader.ReadU16();
+			var level = reader.ReadI8();
 			if (level != 0 && level != -1 && !tp_moves.ContainsKey(move)) {
 				tp_moves.Add(move, level);
 			}
 
-			reader.ReadByte(); // Unknown byte, possibly padding, or level being a short
+			reader.ReadU8(); // Unknown byte, possibly padding, or level being a short
 		}
 		item["tp_moves"] = tp_moves;
 	}
 
-	private static void ParseRoeObjective(BinaryReader reader, ModelObject item) {
-		reader.ReadInt32(); // 04 - 07, Date (YYYYMMDD)
-		item["repeatable"] = reader.ReadByte() != 0;
-		reader.ReadBytes(0x03); // Unknown 09 - 0B
-		item["count"] = reader.ReadInt32();
-		item["sparks"] = reader.ReadInt32();
-		item["exp"] = reader.ReadInt32();
-		item["cp"] = reader.ReadInt32();
-		item["accolades"] = reader.ReadInt32();
+	private static void ParseMapMarkers(ref SpanReader reader) {
+		for (var i = 0; i < 0x20; ++i) {
+			model["map_markers"].Add(new(reader.ReadI16()) {
+				["type"] = reader.ReadI16(),
+				["zone"] = reader.ReadI16(),
+				["sub_map"] = reader.ReadU8(),
+				["order"] = reader.ReadU8(),
+				["x"] = reader.ReadI32() / 1000.0,
+				["y"] = reader.ReadI32() / 1000.0,
+				["z"] = reader.ReadI32() / 1000.0,
+			});
+		}
 	}
 
-	private static void ParseRoeCategory(BinaryReader reader, ModelObject item) {
-		var count = reader.ReadInt32(); // 04 - 07, Child count
+	private static void ParseRoeObjective(ref SpanReader reader, ModelObject item) {
+		reader.ReadI32(); // 04 - 07, Date (YYYYMMDD)
+		item["repeatable"] = reader.ReadU8() != 0;
+		reader.Skip(0x03); // Unknown 09 - 0B
+		item["count"] = reader.ReadI32();
+		item["sparks"] = reader.ReadI32();
+		item["exp"] = reader.ReadI32();
+		item["cp"] = reader.ReadI32();
+		item["accolades"] = reader.ReadI32();
+	}
+
+	private static void ParseRoeCategory(ref SpanReader reader, ModelObject item) {
+		var count = reader.ReadI32(); // 04 - 07, Child count
 
 		// 08 - 237, 28 child entries of 0x14 bytes: child ID followed by four requirements
 		var children = new List<int>();
 		for (var i = 0; i < count; ++i) {
-			children.Add(reader.ReadInt32());
-			reader.ReadBytes(0x10); // Four requirements, high byte is the type (1 = roe objective, 4 = zone visited, 6 = unknown, Unity only (0 - 5 for Shared A - F, 0x100 - 0x103 for leader objectives), 7 = unity leader), the remaining 24 bits are the value
+			children.Add(reader.ReadI32());
+			reader.Skip(0x10); // Four requirements, high byte is the type (1 = roe objective, 4 = zone visited, 6 = unknown, Unity only (0 - 5 for Shared A - F, 0x100 - 0x103 for leader objectives), 7 = unity leader), the remaining 24 bits are the value
 		}
 
 		item["categories"] = children.Where(child => child >= 0xF200).Select(child => child - 0xF200).ToList();
 		item["objectives"] = children.Where(child => child < 0xF200).Select(child => child - 0xE000).ToList();
 
-		reader.ReadBytes((0x1C - count) * 0x14);
+		reader.Skip((0x1C - count) * 0x14);
 	}
 
-	private static void ParseStrings(BinaryReader reader, ModelObject item, StringField[] fields) {
-		reader.ReadUInt32(); // Entry count
+	private static void ParseStrings(ref SpanReader reader, ModelObject item, StringField[] fields) {
+		reader.ReadU32(); // Entry count
 
 		foreach (var field in fields) {
-			item[field.Key] = DecodeEntry(reader, field.Index);
+			item[field.Key] = DecodeEntry(ref reader, field.Index);
 		}
 	}
 
-	private static object DecodeEntry(BinaryReader reader, StringIndex index) {
-		var stream = reader.BaseStream;
-		var origin = stream.Position;
-		reader.ReadBytes(8 * (int) index);
-		var dataoffset = reader.ReadInt32();
-		var datatype = reader.ReadInt32();
-		stream.Position = origin;
+	private static object DecodeEntry(ref SpanReader reader, StringIndex index) {
+		var origin = reader.Position;
+		reader.Skip(8 * (int) index);
+		var dataOffset = reader.ReadI32();
+		var dataType = reader.ReadI32();
+		reader.Seek(origin + dataOffset - 4);
 
-		reader.ReadBytes(dataoffset - 4);
-
-		switch (datatype) {
-			case 0:
-				reader.ReadBytes(0x1C);
-				var dataorigin = stream.Position;
-
-				while (stream.Position != stream.Length && reader.ReadByte() != 0) {
-				}
-
-				var length = (int) (stream.Position - dataorigin) - 1;
-				stream.Position = dataorigin;
-
-				var bytes = reader.ReadBytes(length);
-				stream.Position = origin;
-				return ShiftJISFF11Encoding.Parse(bytes);
-
-			case 1:
-				var value = reader.ReadInt32();
-				stream.Position = origin;
-				return value;
+		try {
+			switch (dataType) {
+				case 0:
+					reader.Skip(0x1C);
+					return ShiftJis.Parse(reader.Remaining());
+				case 1:
+					return reader.ReadI32();
+			}
+		} finally {
+			reader.Seek(origin);
 		}
 
-		return null;
+		throw new InvalidDataException("Invalid data type.");
 	}
 }

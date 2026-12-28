@@ -1,152 +1,44 @@
 using System;
-using System.Text;
 
-namespace ResourceExtractor; 
+namespace ResourceExtractor;
 
-public class ShiftJISFF11Encoding(ShiftJISFF11Encoding.Context context) : Encoding {
-	public enum Context {
-		None,
-		Dialog,
+public static class ShiftJis {
+	public static string Parse(ReadOnlySpan<byte> bytes) {
+		var buffer = (Span<char>) stackalloc char[0x400];
+		var written = Parse(bytes, buffer);
+		return buffer[..written].ToString().Trim();
 	}
 
-	public ShiftJISFF11Encoding() : this(Context.None) {
-	}
-
-	public static string Parse(byte[] bytes, int? count = null, int? offset = null) =>
-		ShiftJISFF11.GetString(bytes, offset ?? 0, count ?? bytes.Length).Trim();
-
-	private static readonly ShiftJISFF11Encoding ShiftJISFF11 = new();
-
-	public override int GetByteCount(char[] chars, int index, int count) {
-		throw new NotImplementedException();
-	}
-
-	public override int GetBytes(char[] chars, int charIndex, int charCount, byte[] bytes, int byteIndex) {
-		throw new NotImplementedException();
-	}
-
-	public override int GetCharCount(byte[] bytes, int index, int count) {
-		var begin = index;
-		var end = index + count;
-
+	private static int Parse(ReadOnlySpan<byte> bytes, Span<char> chars) {
 		var written = 0;
-		for (var i = begin; i < end; i++) {
-			int b = bytes[i];
-			if (b == 0xFD) {
-				written++;
-				var temp = Math.Min(4, end - i);
-				i += temp;
-				written += temp;
-				if (i < end && ++i < end) {
-					written++;
-				}
-			} else if (b == 0x0A && context != Context.Dialog) {
-				written++;
+		for (var i = 0; i < bytes.Length; i++) {
+			var b = bytes[i];
+			if (b is 0x00) {
+				break;
+			} else if (b is 0xFD) {
+				chars[written++] = '\uF7FD';
+				chars[written++] = (char) (bytes[++i] | 0xF800);
+				chars[written++] = (char) (bytes[++i] | 0xF800);
+				chars[written++] = (char) (bytes[++i] | 0xF800);
+				chars[written++] = (char) (bytes[++i] | 0xF800);
+				chars[written++] = '\uF7FD';
+				++i;
 			} else {
-				int c = decodeLut[b];
-				if (c >= 0xD800 && c <= 0xDEFF) {
-					written++;
-					var temp = Math.Min((c >> 8) - 0xD8, end - i);
-					i += temp;
-					written += temp;
-				} else if (c == 0xDF00) { /* skip */ } else if (c >= 0xDF01 && c <= 0xDFFF) {
-					if (++i < end) {
-						written++;
-					}
+				var c = DecodeLut[b];
+				if (c is >= 0xDF01 and <= 0xDFFF) {
+					var lu = (c & 0xFF) * 0xE0 + bytes[++i] + 1;
+					chars[written++] = (char) DecodeLut[lu];
 				} else {
-					written++;
+					chars[written++] = (char) c;
 				}
 			}
 		}
 		return written;
 	}
 
-	public override int GetChars(byte[] bytes, int byteIndex, int byteCount, char[] chars, int charIndex) {
-		var begin = byteIndex;
-		var end = byteIndex + byteCount;
-
-		var written = 0;
-		for (var i = begin; i < end; i++) {
-			int b = bytes[i];
-			if (b == 0xFD) {
-				chars[charIndex + written] = '\uF7FD';
-				written++;
-
-				var count = 4;
-				while (count-- > 0 && ++i < end) {
-					b = bytes[i];
-					if (b != 0) {
-						b |= 0xF800;
-					}
-					chars[charIndex + written] = (char) b;
-					written++;
-				}
-
-				if (i < end && ++i < end) {
-					b = bytes[i];
-					if (b != 0) {
-						b = 0xF7FD;
-					}
-					chars[charIndex + written] = (char) b;
-					written++;
-				}
-			} else if (b == 0x0A && context != Context.Dialog) {
-				chars[charIndex + written] = '\n';
-				written++;
-			} else {
-				int c = decodeLut[b];
-				if (c >= 0xD800 && c <= 0xDEFF) {
-					chars[charIndex + written] = (char) ((c & 0xFF) | 0xF700);
-					written++;
-
-					var count = (c >> 8) - 0xD8;
-					while (count-- > 0 && ++i < end) {
-						b = bytes[i];
-						if (b != 0) {
-							b |= 0xF800;
-						}
-						chars[charIndex + written] = (char) b;
-						written++;
-					}
-				} else if (c == 0xDF00) { /* skip */ } else if (c >= 0xDF01 && c <= 0xDFFF) {
-					if (++i < end) {
-						b = bytes[i];
-						if (b == 0) {
-							chars[charIndex + written] = '\0';
-							written++;
-						} else {
-							b = 32 + (c & 0xFF) * 224 + b - 0x1F;
-							if (b >= decodeLut.Length) {
-								chars[charIndex + written] = '\uFFFD';
-								written++;
-							} else {
-								chars[charIndex + written] = (char) decodeLut[b];
-								written++;
-							}
-						}
-					}
-				} else {
-					chars[charIndex + written] = (char) c;
-					written++;
-				}
-			}
-		}
-		return written;
-	}
-
-	public override int GetMaxByteCount(int charCount) {
-		throw new NotImplementedException();
-		// return charCount * 2;
-	}
-
-	public override int GetMaxCharCount(int byteCount) {
-		return byteCount;
-	}
-
-	private static readonly ushort[] decodeLut =
-	[
+	private static readonly ushort[] DecodeLut = [
 		// Single-Byte Look-up-Table
-		0x0000, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0x000A, 0xFFFD, 0xFFFD, 0xD90A, 0xFFFD, 0xD80C, 0xFFFD, 0xFFFD, 0xFFFD,
+		0x0000, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0xFFFD, 0x000A, 0xFFFD, 0xFFFD, 0x000A, 0xFFFD, 0xD80C, 0xFFFD, 0xFFFD, 0xFFFD,
 		0xD810, 0xD811, 0xD812, 0xD813, 0xD814, 0xD815, 0xD816, 0xD817, 0xD818, 0xD919, 0xD91A, 0xD81B, 0xD91C, 0xD81D, 0xD91E, 0xD91F,
 		0x0020, 0x0021, 0x0022, 0x0023, 0x0024, 0x0025, 0x0026, 0x0027, 0x0028, 0x0029, 0x002A, 0x002B, 0x002C, 0x002D, 0x002E, 0x002F,
 		0x0030, 0x0031, 0x0032, 0x0033, 0x0034, 0x0035, 0x0036, 0x0037, 0x0038, 0x0039, 0x003A, 0x003B, 0x003C, 0x003D, 0x003E, 0x003F,

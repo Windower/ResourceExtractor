@@ -22,6 +22,7 @@ internal class Program {
 		"job_abilities",
 		"job_traits",
 		"jobs",
+		"map_markers",
 		"monster_skills",
 		"monstrosity",
 		"roe_categories",
@@ -224,7 +225,7 @@ internal class Program {
 
 			ResourceParser.Initialize(model);
 
-			LoadItemData(); // Items, Monstrosity
+			LoadItemData(); // Items, Monstrosity, Map Markers
 			LoadMainData(); // Abilities, Spells
 			LoadBlueMagicData(); // Blue Magic
 			LoadBuffData(); // Buffs
@@ -335,19 +336,23 @@ internal class Program {
 			// Add categories to key items and synchronize IDs between languages for key items
 			var category = "";
 			var keyItems = new Dictionary<int, ModelObject>();
-			for (var i = model["key_items"].Count - 1; i >= 0; --i) {
-				var ki = model["key_items"][i];
-				if (ki.English.StartsWith('-')) {
-					category = ki.English[1..];
-				} else if ((int) ki["id_en"] != 0) {
-					var en = keyItems.TryGetValue((int) ki["id_en"], out var entry_en) ? entry_en : new ModelObject((int) ki["id_en"]);
-					en.English = ki.English;
-					en["category"] = category;
-					keyItems[en.Id] = en;
+			foreach (var ki in model["key_items"].AsEnumerable().Reverse()) {
+				var idEn = (int?) ki.GetValueOrDefault("id_en");
+				var idJa = (int?) ki["id_ja"];
+
+				if (ki.English is not null) {
+					if (ki.English.StartsWith('-')) {
+						category = ki.English[1..];
+					} else if (idEn is not (null or 0)) {
+						var en = keyItems.GetValueOrDefault(idEn.Value, new ModelObject(idEn.Value));
+						en.English = ki.English;
+						en["category"] = category;
+						keyItems[en.Id] = en;
+					}
 				}
 
-				if ((int) ki["id_ja"] != 0) {
-					var ja = keyItems.TryGetValue((int) ki["id_ja"], out var entry_ja) ? entry_ja : new ModelObject((int) ki["id_ja"]);
+				if (idJa is not (null or 0)) {
+					var ja = keyItems.GetValueOrDefault(idJa.Value, new ModelObject(idJa.Value));
 					ja.Japanese = ki.Japanese;
 					keyItems[(int) ki["id_ja"]] = ja;
 				}
@@ -577,6 +582,10 @@ internal class Program {
 				mount["prefix"] = "/mount";
 			}
 
+			model["weather"].RemoveAll(weather => weather.Id >= 20);
+
+			model["map_markers"].RemoveAll(marker => (short)marker["zone"] == 0);
+
 			success = true;
 		} finally {
 			DisplayResult(success);
@@ -613,6 +622,8 @@ internal class Program {
 
 		InitializeOutDirectory(args);
 		DisplayMessage($"  -> {OutDir}");
+
+		Ftable = File.ReadAllBytes(GetPath("FTABLE.DAT"));
 	}
 
 	private static void InitializeBaseDirectory(string[] args) {
@@ -633,7 +644,7 @@ internal class Program {
 				message = windows ? "Unable to locate Final Fantasy XI installation." : "No path provided";
 			} else if (!Directory.Exists(FfxiDir)) {
 				message = $"Path \"{FfxiDir}\" not found.";
-			} else if (!File.Exists(Path.Combine(FfxiDir, "FTABLE.DAT"))) {
+			} else if (!File.Exists(GetPath("FTABLE.DAT"))) {
 				message = $"Path \"{FfxiDir}\" is not a valid FFXI path.";
 			}
 		} catch {
@@ -787,12 +798,13 @@ internal class Program {
 				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
 				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
 				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
+				("ROM/320/26.DAT", "ROM/320/26.DAT"), // Map Markers
 			};
 
 			foreach (var (en, ja) in ids) {
-				using var streamEn = File.Open(GetPath(en), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-				using var streamJa = File.Open(GetPath(ja), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-				ResourceParser.ParseItems(streamEn, streamJa);
+				var bytesEn = File.ReadAllBytes(GetPath(en));
+				var bytesJa = File.ReadAllBytes(GetPath(ja));
+				ResourceParser.ParseItems(bytesEn, bytesJa);
 			}
 		} finally {
 			DisplayResult(model["items"].Count != 0);
@@ -802,8 +814,7 @@ internal class Program {
 	private static void LoadMainData() {
 		DisplayMessage("Loading main data stream...");
 		try {
-			using var file = File.OpenRead(GetPath("ROM/118/114.DAT"));
-			ResourceParser.ParseMainStream(file);
+			ResourceParser.ParseMainStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
 		} catch {
 			DisplayError();
 			throw;
@@ -827,8 +838,7 @@ internal class Program {
 	private static void LoadBlueMagicData() {
 		DisplayMessage("Loading blue magic data...");
 		try {
-			using var blueMagic = File.OpenRead(GetPath("ROM/165/113.DAT"));
-			ResourceParser.ParseBlueMagic(blueMagic);
+			ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
 		} catch {
 			DisplayError();
 			throw;
@@ -865,16 +875,20 @@ internal class Program {
 			ModelObject[] parsed = null;
 
 			foreach (var filepair in DatLut.GetValueOrDefault(name) ?? []) {
-				using var stream = File.OpenRead(GetPath(filepair.Key));
-				var single = DatParser.Parse(stream, filepair.Value);
+				var bytes = File.ReadAllBytes(GetPath(filepair.Key));
+				var reader = new SpanReader(bytes);
+				var single = DatParser.Parse(reader, filepair.Value).ToArray();
 				if (parsed == null) {
-					parsed = [.. single];
+					parsed = single;
 					continue;
 				}
 
-				foreach (var (parsedEntry, singleEntry) in parsed.Zip(single)) {
-					parsedEntry.Merge(singleEntry);
-				}
+				parsed = [.. Pad(parsed, single.Length)
+					.Zip(Pad(single, parsed.Length))
+					.Select(zip => zip.First.Merge(zip.Second))];
+
+				static IEnumerable<ModelObject> Pad(ModelObject[] array, int length) =>
+					array.Concat(Enumerable.Range(1, Math.Max(length - array.Length, 0)).Select(id => new ModelObject(-id)));
 			}
 
 			if (parsed == null) {
@@ -887,11 +901,7 @@ internal class Program {
 				}
 			} else {
 				for (var i = 0; i < parsed.Length; ++i) {
-					var obj = new ModelObject(i);
-
-					obj.Merge(parsed[i]);
-
-					model[name].Add(obj);
+					model[name].Add(new ModelObject(i).Merge(parsed[i]));
 				}
 			}
 
@@ -932,11 +942,9 @@ internal class Program {
 		Path.Combine(FfxiDir, relative);
 
 	public static string GetPath(int id) {
-		var ftable = Path.Combine(FfxiDir, "FTABLE.DAT");
-
-		using var fstream = File.OpenRead(ftable);
-		fstream.Position = id * 2;
-		var file = fstream.ReadByte() | fstream.ReadByte() << 8;
+		var reader = new SpanReader(Ftable);
+		reader.Seek(id * 2);
+		var file = reader.ReadU16();
 		var relative = Path.Combine("ROM", $"{file >> 7}", $"{file & 0x7F}.DAT");
 		return GetPath(relative);
 	}
@@ -984,4 +992,6 @@ internal class Program {
 		Console.CursorLeft = Console.BufferWidth - result.Length - 2;
 		DisplayMessage($"[{result}]", color);
 	}
+
+	private static byte[] Ftable;
 }

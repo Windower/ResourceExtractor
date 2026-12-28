@@ -2,14 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using System.IO;
 using System.Runtime.InteropServices;
 
 namespace ResourceExtractor; 
 
 public class DMsgParser {
-	public static IEnumerable<ModelObject> Parse(Stream stream, IDictionary<int, string> fields) {
-		var header = stream.Read<Header>(0);
+	public static IEnumerable<ModelObject> Parse(SpanReader reader, IDictionary<int, string> fields) {
+		var header = reader.Read<Header>();
 
 		if (header.Format != 0x00000067736D5F64) {
 			throw new InvalidOperationException("Invalid data format.");
@@ -19,13 +18,13 @@ public class DMsgParser {
 			throw new InvalidOperationException(String.Format(CultureInfo.InvariantCulture, "Invalid format version. [{0:X8}]", header.Version));
 		}
 
-		long[] table;
+		Span<long> table;
 		if (header.TableSize != 0) {
 			if (header.TableSize != header.Count * 8 || header.EntrySize != 0) {
 				throw new InvalidOperationException("Data is corrupt.");
 			}
 
-			table = stream.ReadArray<long>(header.Count, header.HeaderSize);
+			table = reader.ReadSpan<long>(header.Count);
 		} else {
 			if (header.DataSize != header.Count * header.EntrySize) {
 				throw new InvalidOperationException("Data is corrupt.");
@@ -34,62 +33,48 @@ public class DMsgParser {
 			table = [];
 		}
 
-		stream.Position = header.HeaderSize + header.TableSize;
-		var data = new byte[header.DataSize];
-		stream.Read(data, 0, data.Length);
+		var data = reader.Remaining();
+		reader = new SpanReader(data);
 
 		if (header.Encrypted) {
-			for (var i = 0; i < table.Length; i++) {
+			for (var i = 0; i < table.Length; ++i) {
 				table[i] = ~table[i];
 			}
 
-			for (var i = 0; i < data.Length; i++) {
+			for (var i = 0; i < data.Length; ++i) {
 				data[i] = (byte) ~data[i];
 			}
 		}
 
 		var objects = new ModelObject[header.Count];
 
-		var length = (int) header.EntrySize;
-		for (var i = 0; i < objects.Length; i++) {
-			int offset;
-			if (header.TableSize != 0) {
-				length = (int) (table[i] >> 32);
-				offset = (int) table[i];
-			} else {
-				offset = i * (int) header.EntrySize;
-			}
+		for (var i = 0; i < objects.Length; ++i) {
+			var offset = header.TableSize != 0
+				? (int) table[i]
+				: i * (int) header.EntrySize;
 
-			var count = BitConverter.ToInt32(data, offset);
+			reader.Seek(offset);
+			var count = reader.ReadI32();
 
 			var resource = new ModelObject(i);
 
-			for (var j = 0; j < count; j++) {
+			for (var j = 0; j < count; ++j) {
 				if (!fields.ContainsKey(j)) {
 					continue;
 				}
 
-				var entryoffset = BitConverter.ToInt32(data, offset + j * 8 + 4) + offset;
-				var entrytype = BitConverter.ToInt32(data, offset + j * 8 + 8);
+				reader.Seek(offset + j * 8 + 4);
+				var entryOffset = reader.ReadI32() + offset;
+				var entryType = reader.ReadI32();
 
 				object value;
-				switch (entrytype) {
+				switch (entryType) {
 					case 0:
-						entryoffset += 0x1C;
-
-						var stringlength = 0;
-						for (var k = 0; k < length; k++) {
-							if (data[entryoffset + k] == 0) {
-								break;
-							}
-
-							stringlength++;
-						}
-
-						value = ShiftJISFF11Encoding.Parse(data, stringlength, entryoffset);
+						value = ShiftJis.Parse(data[(entryOffset + 0x1C) ..]);
 						break;
 					case 1:
-						value = BitConverter.ToInt32(data, entryoffset);
+						reader.Seek(entryOffset);
+						value = reader.ReadI32();
 						break;
 					default:
 						value = null;

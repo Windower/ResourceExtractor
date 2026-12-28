@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Runtime.InteropServices;
 
 namespace ResourceExtractor;
 
@@ -23,14 +21,14 @@ public static class ExtensionMethods {
 	public static IEnumerable<T> TrimEnd<T>(this IEnumerable<T> enumerable, T value = default) =>
 		enumerable.Reverse().SkipWhile(element => element.Equals(value)).Reverse();
 
-	public static void RotateRight(this byte[] data, int count) {
+	public static void RotateRight(this Span<byte> data, int count) {
 		for (var i = 0; i < data.Length; i++) {
 			var b = data[i];
 			data[i] = (byte) (b >> count | b << (8 - count));
 		}
 	}
 
-	public static void Decode(this byte[] data) {
+	public static void Decode(this Span<byte> data) {
 		if (data.Length < 13) {
 			return;
 		}
@@ -44,58 +42,15 @@ public static class ExtensionMethods {
 			_ => 0,
 		};
 
+		var b2 = data[2];
+		var b11 = data[11];
+		var b12 = data[12];
+
 		data.RotateRight(key);
-	}
 
-	public static T Read<T>(this Stream stream) {
-		var size = Marshal.SizeOf<T>();
-		var data = new byte[size];
-		stream.Read(data, 0, data.Length);
-
-		var ptr = IntPtr.Zero;
-		try {
-			ptr = Marshal.AllocHGlobal(data.Length);
-			Marshal.Copy(data, 0, ptr, data.Length);
-			return Marshal.PtrToStructure<T>(ptr);
-		} finally {
-			if (ptr != IntPtr.Zero) {
-				Marshal.FreeHGlobal(ptr);
-			}
-		}
-	}
-
-	public static T Read<T>(this Stream stream, uint offset) {
-		stream.Position = offset;
-		return Read<T>(stream);
-	}
-
-	public static T[] ReadArray<T>(this Stream stream, int count, uint offset) {
-		stream.Position = offset;
-		return stream.ReadArray<T>(count);
-	}
-
-	public static T[] ReadArray<T>(this Stream stream, int count) {
-		var size = Marshal.SizeOf<T>();
-		var data = new byte[size * count];
-		stream.Read(data, 0, data.Length);
-
-		var ptr = IntPtr.Zero;
-		try {
-			ptr = Marshal.AllocHGlobal(data.Length);
-			Marshal.Copy(data, 0, ptr, data.Length);
-
-			var result = new T[count];
-
-			for (var i = 0; i < count; i++) {
-				result[i] = (T) Marshal.PtrToStructure<T>(ptr + size * i);
-			}
-
-			return result;
-		} finally {
-			if (ptr != IntPtr.Zero) {
-				Marshal.FreeHGlobal(ptr);
-			}
-		}
+		data[2] = b2;
+		data[11] = b11;
+		data[12] = b12;
 	}
 
 	public static string Prefix(this AbilityType value) {
@@ -143,7 +98,7 @@ public static class ExtensionMethods {
 
 		while (b != 0) {
 			if ((b & 1) != 0) {
-				count++;
+				++count;
 			}
 
 			b >>= 1;

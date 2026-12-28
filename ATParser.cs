@@ -1,45 +1,34 @@
 using System.Collections.Generic;
-using System.IO;
 
 namespace ResourceExtractor;
 
 public class ATParser {
-	public static IEnumerable<ModelObject> Parse(Stream stream, string key) {
-
-		using var reader = new BinaryReader(stream);
-		while (stream.Position < stream.Length) {
-			reader.ReadByte();
-			var language = reader.ReadByte();
-			var id = 0x100 * reader.ReadByte() | reader.ReadByte();
+	public static IEnumerable<ModelObject> Parse(SpanReader reader, string key) {
+		var objects = new List<ModelObject>();
+		while (!reader.Consumed) {
+			reader.Skip(1);
+			var language = reader.ReadU8();
+			var id = reader.ReadU8() << 8 | reader.ReadU8();
 
 			var entry = new ModelObject(id);
 
 			string name;
 
 			if ((id & 0xFF) == 0) {
-				reader.ReadBytes(0x20);
-				var nameData = reader.ReadBytes(0x20);
-				reader.ReadInt32();
-				reader.ReadInt32();
-
-				var length = 0;
-				while (nameData[length] != 0x00) {
-					++length;
-				}
-
-				name = ShiftJISFF11Encoding.Parse(nameData, length);
+				reader.Skip(0x20);
+				name = ShiftJis.Parse(reader.Remaining());
+				reader.Skip(0x28);
 			} else {
-				var length = reader.ReadByte();
-				name = ShiftJISFF11Encoding.Parse(reader.ReadBytes(length), length - 1);
-
+				name = ShiftJis.Parse(reader.ReadSpan<byte>(reader.ReadU8()));
 				if (language == 1) {
-					reader.ReadBytes(reader.ReadByte());
+					reader.Skip(reader.ReadU8());
 				}
 			}
 
 			entry[key] = name;
 
-			yield return entry;
+			objects.Add(entry);
 		}
+		return objects;
 	}
 }

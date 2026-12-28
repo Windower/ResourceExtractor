@@ -15,7 +15,7 @@ public static class MapParser {
 
 		foreach (var (zone, maps) in dats) {
 			foreach (var (map, datId) in maps) {
-				using var dat = File.Open(Program.GetPath(datId), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+				var dat = File.ReadAllBytes(Program.GetPath(datId));
 				var image = ImageParser.Parse(dat, true);
 				using var file = File.Open($"{outDir}/resources/maps/{zone}_{map}.png", FileMode.OpenOrCreate, FileAccess.Write, FileShare.ReadWrite);
 				image.Save(file, ImageFormat.Png);

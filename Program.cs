@@ -583,6 +583,8 @@ internal class Program {
 
 			model["weather"].RemoveAll(weather => weather.Id >= 20);
 
+			model["map_markers"].RemoveAll(marker => (short)marker["zone"] == 0);
+
 			success = true;
 		} finally {
 			DisplayResult(success);

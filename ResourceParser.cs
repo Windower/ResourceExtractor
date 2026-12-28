@@ -587,27 +587,14 @@ public static class ResourceParser {
 
 	private static void ParseMapMarkers(BinaryReader reader) {
 		for (var i = 0; i < 0x20; ++i) {
-			var id = reader.ReadInt16();
-			var type = reader.ReadInt16();
-			var zone = reader.ReadInt16();
-			var sub_map = reader.ReadByte();
-			var order = reader.ReadByte();
-			var x = reader.ReadInt32();
-			var y = reader.ReadInt32();
-			var z = reader.ReadInt32();
-
-			if (zone == 0 && x == 0 && y == 0 && z == 0) {
-				continue;
-			}
-
-			model["map_markers"].Add(new ModelObject(id) {
-				["type"] = type,
-				["zone"] = zone,
-				["sub_map"] = sub_map,
-				["order"] = order,
-				["x"] = x / 1000.0,
-				["y"] = y / 1000.0,
-				["z"] = z / 1000.0,
+			model["map_markers"].Add(new(reader.ReadInt16()) {
+				["type"] = reader.ReadInt16(),
+				["zone"] = reader.ReadInt16(),
+				["sub_map"] = reader.ReadByte(),
+				["order"] = reader.ReadByte(),
+				["x"] = reader.ReadInt32() / 1000.0,
+				["y"] = reader.ReadInt32() / 1000.0,
+				["z"] = reader.ReadInt32() / 1000.0,
 			});
 		}
 	}

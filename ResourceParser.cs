@@ -565,13 +565,27 @@ public static class ResourceParser {
 
 		// 08 - 237, 28 child entries of 0x14 bytes: child ID followed by four requirements
 		var children = new List<int>();
+		var requirements = new Dictionary<int, Dictionary<string, object>>();
 		for (var i = 0; i < count; ++i) {
-			children.Add(reader.ReadI32());
-			reader.Skip(0x10); // Four requirements, high byte is the type (1 = roe objective, 4 = zone visited, 6 = unknown, Unity only (0 - 5 for Shared A - F, 0x100 - 0x103 for leader objectives), 7 = unity leader), the remaining 24 bits are the value
+			var child = reader.ReadI32();
+			children.Add(child);
+
+			// Four requirements, high byte is the type, the remaining 24 bits are the value
+			requirements[child] = reader.ReadSpan<int>(4).ToArray()
+				.Where(requirement => requirement != 0)
+				.GroupBy(requirement => requirement >> 24, requirement => requirement & 0xFFFFFF)
+				.ToDictionary(values => values.Key switch {
+					1 => "objectives",
+					4 => "zone",
+					6 => "unity_rotation", // 0 - 5 = Shared A - F, 0x100 - 0x103 = leader sets 1 - 4
+					7 => "unity_id",
+					_ => throw new InvalidDataException("Unknown RoE requirement type."),
+				}, values => values.Key == 1 ? (object) values.ToList() : values.Single());
 		}
 
 		item["categories"] = children.Where(child => child >= 0xF200).Select(child => child - 0xF200).ToList();
 		item["objectives"] = children.Where(child => child < 0xF200).Select(child => child - 0xE000).ToList();
+		item["_requirements"] = requirements.Where(pair => pair.Value.Count > 0).ToDictionary();
 
 		reader.Skip((0x1C - count) * 0x14);
 	}

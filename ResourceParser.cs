@@ -324,86 +324,56 @@ public static class ResourceParser {
 
 	public static void ParseItems(Span<byte> bytesEn, Span<byte> bytesJa) {
 		const int length = 0x1400;
-		var count = bytesEn.Length / length;
-		for (var i = 0; i < count; i++) {
-			var start = i * length;
-			var end = start + length;
-			var dataEn = bytesEn[start .. end];
-			var dataJa = bytesJa[start .. end];
+		for (var offset = 0; offset < bytesEn.Length; offset += length) {
+			var dataEn = bytesEn.Slice(offset, length);
+			var dataJa = bytesJa.Slice(offset, length);
 
 			dataEn.RotateRight(5);
-			dataJa.RotateRight(5);
-
-			var readerEn = new SpanReader(dataEn);
-			var readerJa = new SpanReader(dataJa);
 
 			// The english and japanese stream contain the same main item data, so only one stream is needed here
 			// The only difference is in the string handling, hence readerja is still needed later
-			var item = ParseItem(ref readerEn);
-			if (item == null) {
-				continue;
-			}
+			var reader = new SpanReader(dataEn);
 
-			// Advance the japanese stream's position to the same as the english one for string parsing
-			readerJa.Seek(readerEn.Position);
+			var id = reader.ReadU16();
+			var item = new ModelObject(id);
+
+			reader.Skip(0x02); // Unknown 02 - 03 (possibly for future expansion of ID)
 
 			// Parse strings
 			if (item.Id >= 0xE000 && item.Id < 0xF000) {
 				item.Id -= 0xE000;
 
-				ParseStrings(ref readerEn, item, Roe.English);
-				ParseStrings(ref readerJa, item, Roe.Japanese);
+				ParseRoeObjective(ref reader, item);
+				ParseStrings(ref reader, dataJa, item, Roe);
 
 				model["roe_objectives"].Add(item);
 			} else if (item.Id >= 0xF000 && item.Id < 0xF200) {
 				item.Id -= 0xF000;
 
-				ParseStrings(ref readerEn, item, Basic.English);
-				ParseStrings(ref readerJa, item, Basic.Japanese);
+				ParseMonstrosityItem(ref reader, item);
+				ParseStrings(ref reader, dataJa, item, Basic);
 
 				model["monstrosity"].Add(item);
 			} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
 				item.Id -= 0xF200;
 
-				ParseStrings(ref readerEn, item, Basic.English);
-				ParseStrings(ref readerJa, item, Basic.Japanese);
+				ParseRoeCategory(ref reader, item);
+				ParseStrings(ref reader, dataJa, item, Basic);
 
 				model["roe_categories"].Add(item);
+			} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
+				ParseMapMarkers(ref reader);
 			} else {
-				ParseStrings(ref readerEn, item, Full.English);
-				ParseStrings(ref readerJa, item, Full.Japanese);
+				if (item.Id == 0xFFFF) {
+					ParseGilItem(ref reader, item);
+				} else {
+					ParseRealItem(ref reader, item);
+				}
+				ParseStrings(ref reader, dataJa, item, Full);
 
 				model["items"].Add(item);
 			}
 		}
-	}
-
-	private static ModelObject ParseItem(ref SpanReader reader) {
-		var id = reader.ReadU16();
-		if (id is 0) {
-			return null;
-		}
-
-		var item = new ModelObject(id);
-
-		reader.Skip(0x02); // Unknown 02 - 03 (possibly for future expansion of ID)
-
-		if (item.Id >= 0xE000 && item.Id < 0xF000) {
-			ParseRoeObjective(ref reader, item);
-		} else if (item.Id >= 0xF000 && item.Id < 0xF200) {
-			ParseMonstrosityItem(ref reader, item);
-		} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
-			ParseRoeCategory(ref reader, item);
-		} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
-			ParseMapMarkers(ref reader);
-			return null;
-		} else if (item.Id == 0xFFFF) {
-			ParseGilItem(ref reader, item);
-		} else {
-			ParseRealItem(ref reader, item);
-		}
-
-		return item;
 	}
 
 	private static void ParseRealItem(ref SpanReader reader, ModelObject item) {
@@ -633,11 +603,21 @@ public static class ResourceParser {
 		reader.Skip((0x1C - count) * 0x14);
 	}
 
-	private static void ParseStrings(ref SpanReader reader, ModelObject item, StringField[] fields) {
-		reader.ReadU32(); // Entry count
+	private static void ParseStrings(ref SpanReader readerEn, Span<byte> bytesJa, ModelObject item, StringFields fields) {
+		// Advance the japanese reader's position to the same as the english one for string parsing
+		var dataJa = bytesJa[readerEn.Position..];
+		dataJa.RotateRight(5);
+		var readerJa = new SpanReader(dataJa);
 
-		foreach (var field in fields) {
-			item[field.Key] = DecodeEntry(ref reader, field.Index);
+		ParseLanguageStrings(ref readerEn, fields.English);
+		ParseLanguageStrings(ref readerJa, fields.Japanese);
+
+		void ParseLanguageStrings(ref SpanReader reader, StringField[] languageFields) {
+			reader.ReadU32(); // Entry count
+
+			foreach (var field in languageFields) {
+				item[field.Key] = DecodeEntry(ref reader, field.Index);
+			}
 		}
 	}
 

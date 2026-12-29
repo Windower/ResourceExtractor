@@ -1,10 +1,12 @@
+using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 
 namespace ResourceExtractor;
 
 public class DialogParser {
-	public static IEnumerable<ModelObject> Parse(SpanReader reader, string key) {
+	public static List<ModelObject> Parse(Span<byte> bytes, string key) {
+		var reader = new SpanReader(bytes);
 		var header = reader.Read<Header>();
 		// First valid value was included in the header to get the table size
 		reader.Skip(-4);

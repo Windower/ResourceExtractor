@@ -6,11 +6,9 @@ using System.Reflection;
 
 namespace ResourceExtractor;
 
-public class ModelObject(int id) : IDictionary<string, object>, IReadOnlyDictionary<string, object> {
-	private readonly IDictionary<string, object> map = new Dictionary<string, object>();
-
+public class ModelObject : IDictionary<string, object>, IReadOnlyDictionary<string, object> {
 	[FieldInfo("id")]
-	public int Id { get; set; } = id;
+	public int Id { get; set; }
 	[FieldInfo("en")]
 	public string English { get; set; }
 	[FieldInfo("ja")]
@@ -19,6 +17,20 @@ public class ModelObject(int id) : IDictionary<string, object>, IReadOnlyDiction
 	public string EnglishLog { get; set; }
 	[FieldInfo("jal")]
 	public string JapaneseLog { get; set; }
+
+	public ModelObject(int id) {
+		Id = id;
+
+		var type = GetType();
+		if (!FieldsCache.TryGetValue(type, out var fields)) {
+			fields = [.. type.GetProperties()
+				.Select(property => new Field(property, property.GetCustomAttribute<FieldInfoAttribute>()))
+				.Where(field => field.Info is not null)
+				.Select(field => field.Info.Name is not null ? field : field with { Info = new(MakeFieldName(field.Property.Name)) })];
+			FieldsCache[type] = fields;
+		}
+		Fields = fields;
+	}
 
 	public object this[string key] {
 		get {
@@ -41,28 +53,14 @@ public class ModelObject(int id) : IDictionary<string, object>, IReadOnlyDiction
 	public void Remove(string key) =>
 		map.Remove(key);
 
-	public ModelObject Merge(ModelObject other) {
-		foreach (var field in Fields) {
-			var value = field.Property.GetValue(other);
-			if (value is not null) {
-				field.Property.SetValue(this, value);
-			}
-		}
-		foreach (var pair in other) {
-			map[pair.Key] = pair.Value;
-		}
-		return this;
-	}
-
 	public bool ContainsKey(string key) =>
 		map.ContainsKey(key);
 
-	public static readonly Field[] Fields = [.. typeof(ModelObject).GetProperties()
-		.Select(property => new Field(property, property.GetCustomAttribute<FieldInfoAttribute>()))
-		.Where(field => field.Info is not null)
-		.Select(field => field.Info.Name is not null ? field : field with { Info = new(MakeFieldName(field.Property.Name))})];
+	public Field[] Fields { get; }
 
-	private static Field? FindField(string key) {
+	public readonly record struct Field(PropertyInfo Property, FieldInfoAttribute Info);
+
+	private Field? FindField(string key) {
 		foreach (var field in Fields) {
 			if (field.Info.Name == key) {
 				return field;
@@ -72,10 +70,12 @@ public class ModelObject(int id) : IDictionary<string, object>, IReadOnlyDiction
 		return null;
 	}
 
-	public readonly record struct Field(PropertyInfo Property, FieldInfoAttribute Info);
+	private static readonly Dictionary<Type, Field[]> FieldsCache = [];
 
 	private static string MakeFieldName(string input) =>
 		new([.. input.SelectMany(c => Char.IsUpper(c) ? new[] { '_', Char.ToLowerInvariant(c) } : [c]).Skip(1)]);
+
+	private readonly IDictionary<string, object> map = new Dictionary<string, object>();
 
 	public bool TryGetValue(string key, out object result) => map.TryGetValue(key, out result);
 	IEnumerator<KeyValuePair<string, object>> IEnumerable<KeyValuePair<string, object>>.GetEnumerator() => map.GetEnumerator();

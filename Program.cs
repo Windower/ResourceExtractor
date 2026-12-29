@@ -857,36 +857,24 @@ internal class Program {
 		var result = false;
 
 		try {
-			ModelObject[] parsed = null;
+			var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
 
-			foreach (var filepair in DatLut.GetValueOrDefault(name) ?? []) {
-				var bytes = File.ReadAllBytes(GetPath(filepair.Key));
-				var reader = new SpanReader(bytes);
-				var single = DatParser.Parse(reader, filepair.Value).ToArray();
-				if (parsed == null) {
-					parsed = single;
-					continue;
-				}
-
-				parsed = [.. Pad(parsed, single.Length)
-					.Zip(Pad(single, parsed.Length))
-					.Select(zip => zip.First.Merge(zip.Second))];
-
-				static IEnumerable<ModelObject> Pad(ModelObject[] array, int length) =>
-					array.Concat(Enumerable.Range(1, Math.Max(length - array.Length, 0)).Select(id => new ModelObject(-id)));
+			var amend = model[name].Any();
+			if (!amend) {
+				model[name] = [.. parsed.MaxBy(single => single.Entries.Count).Entries.Select(obj => new ModelObject(obj.Id))];
 			}
 
-			if (parsed == null) {
-				throw new InvalidDataException($"Could not parse data for field \"{name}\".");
-			}
-
-			if (model[name].Count > 0) {
-				foreach (var obj in model[name]) {
-					obj.Merge(parsed[obj.Id]);
-				}
-			} else {
-				for (var i = 0; i < parsed.Length; ++i) {
-					model[name].Add(new ModelObject(i).Merge(parsed[i]));
+			foreach (var (fields, entries) in parsed) {
+				foreach (var field in fields.Values) {
+					if (amend) {
+						foreach (var obj in model[name]) {
+							obj[field] = entries[obj.Id][field];
+						}
+					} else {
+						foreach (var (obj, entry) in model[name].Zip(entries)) {
+							obj[field] = entry[field];
+						}
+					}
 				}
 			}
 

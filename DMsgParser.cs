@@ -7,7 +7,8 @@ using System.Runtime.InteropServices;
 namespace ResourceExtractor; 
 
 public class DMsgParser {
-	public static IEnumerable<ModelObject> Parse(SpanReader reader, IDictionary<int, string> fields) {
+	public static List<ModelObject> Parse(Span<byte> bytes, IDictionary<int, string> fields) {
+		var reader = new SpanReader(bytes);
 		var header = reader.Read<Header>();
 
 		if (header.Format != 0x00000067736D5F64) {
@@ -46,9 +47,9 @@ public class DMsgParser {
 			}
 		}
 
-		var objects = new ModelObject[header.Count];
+		var objects = new List<ModelObject>(header.Count);
 
-		for (var i = 0; i < objects.Length; ++i) {
+		for (var i = 0; i < header.Count; ++i) {
 			var offset = header.TableSize != 0
 				? (int) table[i]
 				: i * (int) header.EntrySize;
@@ -84,7 +85,7 @@ public class DMsgParser {
 				resource[fields[j]] = value;
 			}
 
-			objects[i] = resource;
+			objects.Add(resource);
 		}
 
 		return objects;

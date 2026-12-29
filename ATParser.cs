@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 
 namespace ResourceExtractor;
 
 public class ATParser {
-	public static IEnumerable<ModelObject> Parse(SpanReader reader, string key) {
+	public static List<ModelObject> Parse(Span<byte> bytes, string key) {
+		var reader = new SpanReader(bytes);
 		var objects = new List<ModelObject>();
 		while (!reader.Consumed) {
 			reader.Skip(1);

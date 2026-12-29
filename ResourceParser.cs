@@ -313,10 +313,11 @@ public static class ResourceParser {
 				["can_cancel"] = readerEn.ReadU8() != 0,
 				["hide_timer"] = readerEn.ReadU8() != 0,
 			};
-			readerJa.Skip(0x04);
+			readerEn.ReadU32();
+			readerJa.Seek(readerEn.Position);
 
-			ParseStrings(ref readerEn, buff, [new("endesc", StringIndex.Name)]);
-			ParseStrings(ref readerJa, buff, [new("jadesc", StringIndex.Name)]);
+			buff["endesc"] = DecodeEntry(ref readerEn, StringIndex.Name);
+			buff["jadesc"] = DecodeEntry(ref readerJa, StringIndex.Name);
 
 			model["buffs"].Add(buff);
 		}

@@ -125,8 +125,14 @@ public static class ResourceParser {
 			["range"] = reader.ReadI8() % 0xF
 		};
 
-		// Derived data
-		action["prefix"] = ((AbilityType) action["type"]).Prefix();
+		action["prefix"] = (AbilityType) action["type"] switch {
+			AbilityType.Misc or AbilityType.JobTrait => "/echo",
+			AbilityType.JobAbility or AbilityType.CorsairRoll or AbilityType.CorsairShot or AbilityType.Samba or AbilityType.Waltz or AbilityType.Step or AbilityType.Jig or AbilityType.Flourish1 or AbilityType.Flourish2 or AbilityType.Flourish3 or AbilityType.Scholar or AbilityType.Rune or AbilityType.Ward or AbilityType.Effusion => "/jobability",
+			AbilityType.WeaponSkill => "/weaponskill",
+			AbilityType.MonsterSkill => "/monsterskill",
+			AbilityType.PetCommand or AbilityType.BloodPactWard or AbilityType.BloodPactRage or AbilityType.Monster => "/pet",
+			_ => "/unknown",
+		};
 
 		if ((short) action["tp_cost"] == -1) {
 			action["tp_cost"] = 0;
@@ -269,8 +275,12 @@ public static class ResourceParser {
 		}
 		Debug.Assert(reader.ReadI8() == -1); // 0xFF, last byte
 
-		// Derived data
-		spell["prefix"] = ((MagicType) spell["type"]).Prefix();
+		spell["prefix"] = (MagicType) spell["type"] switch {
+			MagicType.WhiteMagic or MagicType.BlackMagic or MagicType.SummonerPact or MagicType.BlueMagic or MagicType.Geomancy or MagicType.Trust => "/magic",
+			MagicType.BardSong => "/song",
+			MagicType.Ninjutsu => "/ninjutsu",
+			_ => "/unknown",
+		};
 
 		return spell;
 	}

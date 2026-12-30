@@ -575,6 +575,16 @@ internal class Program {
 
 			model["map_markers"].RemoveAll(marker => (short) ((ModelObject) marker)["zone"] == 0);
 
+			// Move RoE requirements from the parent category to the objective or category they belong to
+			foreach (var parent in model["roe_categories"]) {
+				foreach (var (id, requirements) in (Dictionary<int, Dictionary<string, object>>) parent["_requirements"]) {
+					var (name, offset) = id >= 0xF200 ? ("roe_categories", 0xF200) : ("roe_objectives", 0xE000);
+					foreach (var child in model[name].Where(child => child.Id == id - offset)) {
+						child["requirements"] = requirements;
+					}
+				}
+			}
+
 			success = true;
 		} finally {
 			DisplayResult(success);

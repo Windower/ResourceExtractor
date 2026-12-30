@@ -6,7 +6,7 @@ using System.Linq;
 namespace ResourceExtractor;
 
 public static class Analyzer {
-	public static void Analyze(IEnumerable<KeyValuePair<string, List<ModelObject>>> model) {
+	public static void Analyze(IEnumerable<KeyValuePair<string, List<Model>>> model) {
 		const string rootPath = "analysis";
 
 		Program.DisplayMessage("Starting analysis...");
@@ -66,10 +66,10 @@ public static class Analyzer {
 		}
 	}
 
-	private static IDictionary<string, IDictionary<object, ISet<ModelObject>>> Group(IEnumerable<ModelObject> dict, string resName) {
-		var properties = new Dictionary<string, IDictionary<object, ISet<ModelObject>>>();
+	private static IDictionary<string, IDictionary<object, ISet<Model>>> Group(IEnumerable<Model> dict, string resName) {
+		var properties = new Dictionary<string, IDictionary<object, ISet<Model>>>();
 		foreach (var obj in dict) {
-			foreach (var (name, value) in obj) {
+			foreach (var (name, value) in (ModelObject) obj) {
 				if (!Program.IsValidObject(resName, obj)) {
 					continue;
 				}
@@ -79,12 +79,12 @@ public static class Analyzer {
 				}
 
 				if (!properties.TryGetValue(name, out var property)) {
-					property = new Dictionary<object, ISet<ModelObject>>();
+					property = new Dictionary<object, ISet<Model>>();
 					properties[name] = property;
 				}
 
 				if (!property.TryGetValue(value, out var set)) {
-					set = new HashSet<ModelObject>();
+					set = new HashSet<Model>();
 					property[value] = set;
 				}
 
@@ -95,16 +95,16 @@ public static class Analyzer {
 		return properties;
 	}
 
-	private static IDictionary<object, IDictionary<string, object>> FindCommonAttributes(IDictionary<object, ISet<ModelObject>> buckets) {
+	private static IDictionary<object, IDictionary<string, object>> FindCommonAttributes(IDictionary<object, ISet<Model>> buckets) {
 		return buckets.ToDictionary(pair => pair.Key, pair => FindCommonAttributesForSet(pair.Value));
 
-		static IDictionary<string, object> FindCommonAttributesForSet(ISet<ModelObject> objects) {
+		static IDictionary<string, object> FindCommonAttributesForSet(ISet<Model> objects) {
 			if (objects.Count <= 1) {
 				return new Dictionary<string, object>();
 			}
 
 			return objects
-				.Aggregate(Enumerable.Empty<KeyValuePair<string, object>>(), (current, obj) => current.Intersect(obj))
+				.Aggregate(Enumerable.Empty<KeyValuePair<string, object>>(), (current, obj) => current.Intersect((ModelObject) obj))
 				.ToDictionary(
 					pair => pair.Key.StartsWith('_') ? pair.Key[1..] : pair.Key,
 					pair => pair.Value

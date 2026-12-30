@@ -7,7 +7,7 @@ using System.Linq;
 namespace ResourceExtractor.Serializers; 
 
 public static class LuaFile {
-	public static void Write(string outDir, string name, IImmutableList<ModelObject> entries) {
+	public static void Write(string outDir, string name, IImmutableList<Model> entries) {
 		using var file = new StreamWriter(Path.Combine(outDir, FormattableString.Invariant($"{name}.lua"))) {
 			NewLine = "\n",
 		};

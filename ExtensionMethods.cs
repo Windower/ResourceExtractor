@@ -68,4 +68,7 @@ public static class ExtensionMethods {
 			.Select(kvp => kvp.Split('='))
 			.ToDictionary(kvp => Parse(kvp[0][1..^1]), kvp => Parse(kvp[1]));
 	}
+
+	public static T? IfPositive<T>(this T value) where T : struct, INumber<T> =>
+		value > T.Zero ? value : null;
 }

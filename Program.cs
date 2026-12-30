@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -8,12 +7,14 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.Win32;
+using ResourceExtractor.Models;
+using ResourceExtractor.Models.Items;
 using ResourceExtractor.Serializers;
 
 namespace ResourceExtractor;
 
 internal class Program {
-	private static Dictionary<string, List<ModelObject>> model;
+	private static Dictionary<string, List<Model>> model;
 	private static readonly string[] categories = [
 		"action_messages",
 		"actions",
@@ -312,7 +313,7 @@ internal class Program {
 
 			// Populate ability recast table with proper names
 			foreach (var recast in model["ability_recasts"]) {
-				foreach (var action in model["actions"]) {
+				foreach (var action in model["actions"].OfType<ModelObject>()) {
 					if (recast.Id != (short) action["recast_id"]) {
 						continue;
 					}
@@ -324,7 +325,7 @@ internal class Program {
 			}
 
 			// Trust party member name defaults:
-			foreach (var spell in model["spells"]) {
+			foreach (var spell in model["spells"].OfType<ModelObject>()) {
 				if (!(spell.ContainsKey("type") && spell["type"] is MagicType.Trust && spell.English is not null)) {
 					continue;
 				}
@@ -335,7 +336,7 @@ internal class Program {
 			// Add categories to key items and synchronize IDs between languages for key items
 			var category = "";
 			var keyItems = new Dictionary<int, ModelObject>();
-			foreach (var ki in model["key_items"].AsEnumerable().Reverse()) {
+			foreach (var ki in model["key_items"].AsEnumerable().Reverse().OfType<ModelObject>()) {
 				var idEn = (int?) ki.GetValueOrDefault("id_en");
 				var idJa = (int?) ki["id_ja"];
 
@@ -358,23 +359,16 @@ internal class Program {
 			}
 			model["key_items"] = [.. keyItems.Values.OrderBy(key_item => key_item.Id)];
 
-			// The AH sorting value is the resource ID/Subtype for automaton items
-			foreach (var item in model["items"]) {
-				if (item["category"] is "Automaton") {
-					item["subtype"] = item["_sort"];
-				}
-			}
-
 			// Move item descriptions into separate table
 			model["item_descriptions"] = [];
-			foreach (var item in model["items"]) {
+			foreach (var item in model["items"].Cast<Item>()) {
 				var description = new ModelObject(item.Id) {
-					English = (string)item["endesc"],
-					Japanese = (string)item["jadesc"],
+					English = item.EnglishDescription,
+					Japanese = item.JapaneseDescription,
 				};
 
-				item.Remove("endesc");
-				item.Remove("jadesc");
+				item.EnglishDescription = null;
+				item.JapaneseDescription = null;
 
 				model["item_descriptions"].Add(description);
 			}
@@ -386,57 +380,53 @@ internal class Program {
 				[26] = "Marksmanship",
 				[48] = "Fishing",
 			};
-			foreach (var item in model["items"]) {
-				if (!item.ContainsKey("slots") || !item.ContainsKey("skill") || !rangeSlotSkills.ContainsKey((byte) item["skill"])) {
-					continue;
-				}
-
-				var skill = rangeSlotSkills[(byte) item["skill"]];
-				var ammo = (ushort) item["slots"] == ammoSlot;
+			foreach (var weapon in model["items"].OfType<Weapon>().Where(weapon => rangeSlotSkills.ContainsKey(weapon.Skill))) {
+				var skill = rangeSlotSkills[weapon.Skill];
+				var ammo = weapon.Slots == ammoSlot;
 				if (skill == "Archery") {
 					if (ammo) {
-						item["ammo_type"] = "Arrow";
+						weapon.AmmoType = "Arrow";
 					} else {
-						item["range_type"] = "Bow";
+						weapon.RangeType = "Bow";
 					}
 				} else if (skill == "Marksmanship") {
 					if (ammo) {
-						if (item.Japanese.Contains("ブレット") || item.English.Contains("Bullet")) {
-							item["ammo_type"] = "Bullet";
-						} else if (item.Japanese.Contains("シェル") || item.English.Contains("Shell")) {
-							item["ammo_type"] = "Shell";
-						} else if (item.Japanese.Contains("ボルト") || item.English.Contains("Bolt")) {
-							item["ammo_type"] = "Bolt";
+						if (weapon.Japanese.Contains("ブレット") || weapon.English.Contains("Bullet")) {
+							weapon.AmmoType = "Bullet";
+						} else if (weapon.Japanese.Contains("シェル") || weapon.English.Contains("Shell")) {
+							weapon.AmmoType = "Shell";
+						} else if (weapon.Japanese.Contains("ボルト") || weapon.English.Contains("Bolt")) {
+							weapon.AmmoType = "Bolt";
 						}
 					} else {
-						if ((short) item["delay"] >= 700 && (short) item["delay"] < 999) {
-							item["range_type"] = "Cannon";
-						} else if ((short) item["delay"] > 450 || ((uint) item["jobs"] & corJobFlag) == corJobFlag) {
-							item["range_type"] = "Gun";
+						if (weapon.Delay is >= 700 and < 999) {
+							weapon.RangeType = "Cannon";
+						} else if (weapon.Delay is > 450 || (weapon.Jobs & corJobFlag) == corJobFlag) {
+							weapon.RangeType = "Gun";
 						} else {
-							item["range_type"] = "Crossbow";
+							weapon.RangeType = "Crossbow";
 						}
 					}
 				} else if (skill == "Fishing") {
 					if (ammo) {
-						item["ammo_type"] = "Bait";
+						weapon.AmmoType = "Bait";
 					} else {
-						item["range_type"] = "Fishing Rod";
+						weapon.RangeType = "Fishing Rod";
 					}
 				}
 			}
 
 			// Move item grammar into separate table
 			model["items_grammar"] = [];
-			foreach (var item in model["items"]) {
+			foreach (var item in model["items"].Cast<Item>()) {
 				if (IsValidObject("items", item)) {
 					var grammar = new ModelObject(item.Id) {
-						["plural"] = item["enlp"],
-						["article"] = item["art"]
+						["plural"] = item.EnglishLogPlural,
+						["article"] = item.Article,
 					};
 
-					item.Remove("enlp");
-					item.Remove("art");
+					item.EnglishLogPlural = null;
+					item.Article = null;
 
 					model["items_grammar"].Add(grammar);
 				}
@@ -469,7 +459,7 @@ internal class Program {
 			}
 
 			// Split abilities into categories
-			foreach (var action in model["actions"]) {
+			foreach (var action in model["actions"].OfType<ModelObject>()) {
 				// Weapon skill
 				if (action.Id >= 0x0000 && action.Id < 0x0200) {
 					action.Remove("monster_level");
@@ -534,8 +524,8 @@ internal class Program {
 					continue;
 				}
 
-				model["merit_points"][meritPoint.Id - 1]["endesc"] = meritPoint.English;
-				model["merit_points"][meritPoint.Id - 1]["jadesc"] = meritPoint.Japanese;
+				((ModelObject) model["merit_points"][meritPoint.Id - 1])["endesc"] = meritPoint.English;
+				((ModelObject) model["merit_points"][meritPoint.Id - 1])["jadesc"] = meritPoint.Japanese;
 
 				meritPoint.Id = 0;
 			}
@@ -555,8 +545,8 @@ internal class Program {
 					continue;
 				}
 
-				model["job_points"][jobPoint.Id - 1]["endesc"] = jobPoint.English;
-				model["job_points"][jobPoint.Id - 1]["jadesc"] = jobPoint.Japanese;
+				((ModelObject) model["job_points"][jobPoint.Id - 1])["endesc"] = jobPoint.English;
+				((ModelObject) model["job_points"][jobPoint.Id - 1])["jadesc"] = jobPoint.Japanese;
 
 				jobPoint.Id = 0;
 			}
@@ -577,13 +567,13 @@ internal class Program {
 					["max_level"] = alterEgoData[chunk[0].Id / 2],
 				})];
 
-			foreach (var mount in model["mounts"]) {
+			foreach (var mount in model["mounts"].OfType<ModelObject>()) {
 				mount["prefix"] = "/mount";
 			}
 
 			model["weather"].RemoveAll(weather => weather.Id >= 20);
 
-			model["map_markers"].RemoveAll(marker => (short)marker["zone"] == 0);
+			model["map_markers"].RemoveAll(marker => (short) ((ModelObject) marker)["zone"] == 0);
 
 			success = true;
 		} finally {
@@ -744,7 +734,7 @@ internal class Program {
 					}
 
 					foreach (var attr in fix.Attributes()) {
-						element[attr.Name.LocalName] = attr.Value.Parse();
+						((ModelObject)element)[attr.Name.LocalName] = attr.Value.Parse();
 					}
 				}
 			}
@@ -783,7 +773,7 @@ internal class Program {
 			foreach (var (en, ja) in ids) {
 				var bytesEn = File.ReadAllBytes(GetPath(en));
 				var bytesJa = File.ReadAllBytes(GetPath(ja));
-				ResourceParser.ParseItems(bytesEn, bytesJa);
+				ResourceParser.ParseSegments(bytesEn, bytesJa);
 			}
 		} finally {
 			DisplayResult(model["items"].Count != 0);
@@ -847,11 +837,11 @@ internal class Program {
 			foreach (var (fields, entries) in parsed) {
 				foreach (var field in fields.Values) {
 					if (amend) {
-						foreach (var obj in model[name]) {
+						foreach (var obj in model[name].OfType<ModelObject>()) {
 							obj[field] = entries[obj.Id][field];
 						}
 					} else {
-						foreach (var (obj, entry) in model[name].Zip(entries)) {
+						foreach (var (obj, entry) in model[name].OfType<ModelObject>().Zip(entries)) {
 							obj[field] = entry[field];
 						}
 					}
@@ -870,10 +860,10 @@ internal class Program {
 		["zones"] = ["none"]
 	};
 
-	public static bool IsValidObject(string name, ModelObject obj) =>
+	public static bool IsValidObject(string name, Model obj) =>
 		HasValidName(IgnoreStrings.TryGetValue(name, out var value) ? value : [], obj);
 
-	private static bool HasValidName(string[] ignore, ModelObject res) =>
+	private static bool HasValidName(string[] ignore, Model res) =>
 		new[] { res.English, res.Japanese }.All(value => value is null || value is string str && !(ignore.Contains(str) || str is "" || str[0] is '.' or '0' or '#'));
 
 	private static void ExtractMaps() {

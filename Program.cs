@@ -707,26 +707,6 @@ internal class Program {
 				LuaFile.Write(OutDir, name, entries);
 			} else {
 				LuaFile.Write(Path.Combine(OutDir, "resources", "lua"), name, entries);
-				var xml = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement(name));
-				foreach (var obj in entries) {
-					var xmlelement = new XElement("o");
-					foreach (var pair in obj) {
-						//TODO: Level dictionaries are currently messed up on XML output
-						if (pair.Key.StartsWith('_')) {
-							continue;
-						}
-
-						if (pair.Value is not string && pair.Value is IEnumerable) {
-							xmlelement.SetAttributeValue(pair.Key, LuaAttribute.MakeValue(pair.Value));
-						} else {
-							xmlelement.SetAttributeValue(pair.Key, pair.Value);
-						}
-					}
-
-					xml.Root.Add(xmlelement);
-				}
-				xml.Root.ReplaceNodes(xml.Root.Elements().OrderBy(e => (uint) ((int?) e.Attribute("id") ?? 0)));
-				xml.Save(Path.Combine(OutDir, "resources", "xml", FormattableString.Invariant($"{name}.xml")));
 			}
 		} catch {
 			DisplayError();

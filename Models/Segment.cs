@@ -39,7 +39,6 @@ public abstract class Segment(int id) : Model(id) {
 	private static void ParseStrings(ref SpanReader readerEn, Span<byte> bytesJa, Segment segment) {
 		// Advance the japanese reader's position to the same as the english one for string parsing
 		var dataJa = bytesJa[readerEn.Position..];
-		dataJa.RotateRight(5);
 		var readerJa = new SpanReader(dataJa);
 
 		readerEn.ReadU32(); // Entry count

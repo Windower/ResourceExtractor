@@ -273,10 +273,11 @@ public static class ResourceParser {
 		foreach (var (en, ja) in paths) {
 			var bytesEn = File.ReadAllBytes(Program.GetPath(en));
 			var bytesJa = File.ReadAllBytes(Program.GetPath(ja));
+			bytesEn.RotateRight(5);
+			bytesJa.RotateRight(5);
 
 			for (var offset = 0; offset < bytesEn.Length; offset += length) {
 				var dataEn = bytesEn.AsSpan().Slice(offset, length);
-				dataEn.RotateRight(5);
 
 				var reader = new SpanReader(dataEn);
 				var id = reader.ReadU16();
@@ -293,9 +294,9 @@ public static class ResourceParser {
 
 	public static void ParseMapMarkers(Span<byte> bytes) {
 		const int length = 0x1400;
+		bytes.RotateRight(5);
 		for (var offset = 0; offset < bytes.Length; offset += length) {
 			var data = bytes.Slice(offset + 4, length - 4);
-			data.RotateRight(5);
 
 			var reader = new SpanReader(data);
 			for (var i = 0; i < 0x20; ++i) {

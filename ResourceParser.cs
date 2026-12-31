@@ -17,33 +17,6 @@ public static class ResourceParser {
 		ResourceParser.model = model;
 	}
 
-	private enum StringIndex {
-		Name = 0,
-		EnglishArticle = 1,
-		EnglishLogSingular = 2,
-		EnglishLogPlural = 3,
-		EnglishDescription = 4,
-		EnglishDescription2 = 5,
-		JapaneseDescription = 1,
-		JapaneseDescription2 = 2,
-	}
-
-	private readonly record struct StringField(string Key, StringIndex Index);
-	private readonly record struct StringFields(StringField[] English, StringField[] Japanese);
-
-	private static readonly StringFields Basic = new([new("en", StringIndex.Name)], [new("ja", StringIndex.Name)]);
-
-	private static readonly StringFields Roe = new(
-		[.. Basic.English,
-			new("endesc", StringIndex.EnglishDescription),
-			new("endesc2", StringIndex.EnglishDescription2),
-		],
-		[.. Basic.Japanese,
-			new("jadesc", StringIndex.JapaneseDescription),
-			new("jadesc2", StringIndex.JapaneseDescription2),
-		]
-	);
-
 	private enum BlockType {
 		ContainerEnd = 0x00,
 		ContainerBegin = 0x01,
@@ -310,33 +283,14 @@ public static class ResourceParser {
 				continue;
 			}
 
-			var item = new ModelObject(id);
-
-			reader.Skip(0x02); // Unknown 02 - 03 (possibly for future expansion of ID)
-
 			// Parse strings
-			if (item.Id >= 0xE000 && item.Id < 0xF000) {
-				item.Id -= 0xE000;
-
-				ParseRoeObjective(ref reader, item);
-				ParseStrings(ref reader, dataJa, item, Roe);
-
-				model["roe_objectives"].Add(item);
-			} else if (item.Id >= 0xF000 && item.Id < 0xF200) {
-				item.Id -= 0xF000;
-
-				ParseMonstrosityItem(ref reader, item);
-				ParseStrings(ref reader, dataJa, item, Basic);
-
-				model["monstrosity"].Add(item);
-			} else if (item.Id >= 0xF200 && item.Id < 0xF600) {
-				item.Id -= 0xF200;
-
-				ParseRoeCategory(ref reader, item);
-				ParseStrings(ref reader, dataJa, item, Basic);
-
-				model["roe_categories"].Add(item);
-			} else if (item.Id >= 0xF600 && item.Id < 0xF614) {
+			if (id >= 0xE000 && id < 0xF000) {
+				model["roe_objectives"].Add(Segment.Parse(dataEn, dataJa));
+			} else if (id >= 0xF000 && id < 0xF200) {
+				model["monstrosity"].Add(Segment.Parse(dataEn, dataJa));
+			} else if (id >= 0xF200 && id < 0xF600) {
+				model["roe_categories"].Add(Segment.Parse(dataEn, dataJa));
+			} else if (id >= 0xF600 && id < 0xF614) {
 				ParseMapMarkers(ref reader);
 			} else {
 				model["items"].Add(Segment.Parse(dataEn, dataJa));
@@ -344,26 +298,9 @@ public static class ResourceParser {
 		}
 	}
 
-	private static void ParseMonstrosityItem(ref SpanReader reader, ModelObject item) {
-		var tp_moves = new Dictionary<ushort, sbyte>();
-		reader.Skip(0x26); // 04 - 29: Index, padding, name, monster ecosystem
-		item["species"] = reader.ReadI16();
-		reader.Skip(0x04); // Unknown 2C - 2F
-		item["size"] = reader.ReadI16();
-		reader.Skip(0x02); // Unknown 32 - 33, always zero
-		for (var i = 0x00; i < 0x10; ++i) {
-			var move = reader.ReadU16();
-			var level = reader.ReadI8();
-			if (level != 0 && level != -1 && !tp_moves.ContainsKey(move)) {
-				tp_moves.Add(move, level);
-			}
-
-			reader.Skip(1); // Unknown byte, possibly padding, or level being a short
-		}
-		item["tp_moves"] = tp_moves;
-	}
-
 	private static void ParseMapMarkers(ref SpanReader reader) {
+		reader.Skip(0x02);
+
 		for (var i = 0; i < 0x20; ++i) {
 			model["map_markers"].Add(new ModelObject(reader.ReadI16()) {
 				["type"] = reader.ReadI16(),
@@ -375,72 +312,5 @@ public static class ResourceParser {
 				["z"] = reader.ReadI32() / 1000.0,
 			});
 		}
-	}
-
-	private static void ParseRoeObjective(ref SpanReader reader, ModelObject item) {
-		reader.ReadI32(); // 04 - 07, Date (YYYYMMDD)
-		item["repeatable"] = reader.ReadU8() != 0;
-		reader.Skip(0x03); // Unknown 09 - 0B
-		item["count"] = reader.ReadI32();
-		item["sparks"] = reader.ReadI32();
-		item["exp"] = reader.ReadI32();
-		item["cp"] = reader.ReadI32();
-		item["accolades"] = reader.ReadI32();
-	}
-
-	private static void ParseRoeCategory(ref SpanReader reader, ModelObject item) {
-		var count = reader.ReadI32(); // 04 - 07, Child count
-
-		// 08 - 237, 28 child entries of 0x14 bytes: child ID followed by four requirements
-		var children = new List<int>();
-		for (var i = 0; i < count; ++i) {
-			children.Add(reader.ReadI32());
-			reader.Skip(0x10); // Four requirements, high byte is the type (1 = roe objective, 4 = zone visited, 6 = unknown, Unity only (0 - 5 for Shared A - F, 0x100 - 0x103 for leader objectives), 7 = unity leader), the remaining 24 bits are the value
-		}
-
-		item["categories"] = children.Where(child => child >= 0xF200).Select(child => child - 0xF200).ToList();
-		item["objectives"] = children.Where(child => child < 0xF200).Select(child => child - 0xE000).ToList();
-
-		reader.Skip((0x1C - count) * 0x14);
-	}
-
-	private static void ParseStrings(ref SpanReader readerEn, Span<byte> bytesJa, ModelObject item, StringFields fields) {
-		// Advance the japanese reader's position to the same as the english one for string parsing
-		var dataJa = bytesJa[readerEn.Position..];
-		dataJa.RotateRight(5);
-		var readerJa = new SpanReader(dataJa);
-
-		ParseLanguageStrings(ref readerEn, fields.English);
-		ParseLanguageStrings(ref readerJa, fields.Japanese);
-
-		void ParseLanguageStrings(ref SpanReader reader, StringField[] languageFields) {
-			reader.ReadU32(); // Entry count
-
-			foreach (var field in languageFields) {
-				item[field.Key] = DecodeEntry(ref reader, field.Index);
-			}
-		}
-	}
-
-	private static object DecodeEntry(ref SpanReader reader, StringIndex index) {
-		var origin = reader.Position;
-		reader.Skip(8 * (int) index);
-		var dataOffset = reader.ReadI32();
-		var dataType = reader.ReadI32();
-		reader.Seek(origin + dataOffset - 4);
-
-		try {
-			switch (dataType) {
-				case 0:
-					reader.Skip(0x1C);
-					return ShiftJis.Parse(reader.Remaining());
-				case 1:
-					return reader.ReadI32();
-			}
-		} finally {
-			reader.Seek(origin);
-		}
-
-		throw new InvalidDataException("Invalid data type.");
 	}
 }

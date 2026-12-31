@@ -7,7 +7,6 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.Win32;
-using ResourceExtractor.Models;
 using ResourceExtractor.Models.Items;
 using ResourceExtractor.Serializers;
 

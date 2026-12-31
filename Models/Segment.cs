@@ -27,6 +27,9 @@ public abstract class Segment(int id) : ModelObject(id) {
 				< 0x7400 => new Maze(id, ref reader),
 				< 0x7800 => new Instinct(id, ref reader),
 				< 0x7C00 => new General(id, ref reader),
+				< 0xF000 => new RoeObjective(id, ref reader),
+				< 0xF200 => new Monstrosity(id, ref reader),
+				< 0xF600 => new RoeCategory(id, ref reader),
 				0xFFFF => new Gil(id, ref reader),
 				_ => throw new NotSupportedException("Unknown item ID range."),
 			};
@@ -49,9 +52,6 @@ public abstract class Segment(int id) : ModelObject(id) {
 		segment.ParseJapaneseStrings(ref readerJa);
 	}
 
-	protected abstract void ParseEnglishStrings(ref SpanReader reader);
-	protected abstract void ParseJapaneseStrings(ref SpanReader reader);
-
 	protected static object DecodeEntry(ref SpanReader reader, int index) {
 		var origin = reader.Position;
 		reader.Skip(8 * index);
@@ -72,5 +72,10 @@ public abstract class Segment(int id) : ModelObject(id) {
 		}
 
 		throw new InvalidDataException("Invalid data type.");
+	}
+
+	protected virtual void ParseEnglishStrings(ref SpanReader reader) {
+	}
+	protected virtual void ParseJapaneseStrings(ref SpanReader reader) {
 	}
 }

@@ -5,17 +5,14 @@ public abstract class Item : Segment {
 		Category = GetType().Name;
 	}
 
-	[FieldInfo]
-	public string Category { get; }
-
-	protected override void ParseEnglishStrings(ref SpanReader reader) {
+	protected sealed override void ParseEnglishStrings(ref SpanReader reader) {
 		Article = (int) DecodeEntry(ref reader, 1);
 		EnglishLog = (string) DecodeEntry(ref reader, 2);
 		EnglishLogPlural = (string) DecodeEntry(ref reader, 3);
 		EnglishDescription = (string) DecodeEntry(ref reader, 4);
 	}
 
-	protected override void ParseJapaneseStrings(ref SpanReader reader) {
+	protected sealed override void ParseJapaneseStrings(ref SpanReader reader) {
 		JapaneseLog = Japanese;
 		JapaneseDescription = (string) DecodeEntry(ref reader, 1);
 	}
@@ -28,4 +25,7 @@ public abstract class Item : Segment {
 	public string EnglishDescription { get; set; }
 	[FieldInfo]
 	public string JapaneseDescription { get; set; }
+
+	[FieldInfo]
+	public string Category { get; }
 }

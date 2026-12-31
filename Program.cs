@@ -225,14 +225,7 @@ internal class Program {
 
 			ResourceParser.Initialize(model);
 
-			LoadItemData(); // Items, Monstrosity, Map Markers
-			LoadMainData(); // Abilities, Spells
-			LoadBlueMagicData(); // Blue Magic
-
-			ParseStringTables();
-			Console.WriteLine();
-
-			LoadWeatherData();
+			Parse();
 			Console.WriteLine();
 
 			PostProcess();
@@ -293,6 +286,18 @@ internal class Program {
 				Console.CursorVisible = true;
 			}
 		}
+	}
+
+	private static void Parse() {
+		WrapParse("items", ParseItems);
+		WrapParse("actions", ParseActions);
+		WrapParse("RoE data", ParseRoe);
+		WrapParse("monstrosity", ParseMonstrosity);
+		WrapParse("map markers", ParseMapMarkers);
+		WrapParse("blue magic data", ParseBlueMagic);
+		ParseStringTables();
+		// Needs to happen after zones have been parsed as parts of the string tables
+		WrapParse("weather patterns", ParseWeather);
 	}
 
 	private static void PostProcess() {
@@ -745,111 +750,84 @@ internal class Program {
 		DisplaySuccess();
 	}
 
-	private static void LoadItemData() {
-		model["items"] = [];
-
+	private static void WrapParse(string tag, Action parse) {
+		DisplayMessage($"Parsing {tag}...");
 		try {
-			DisplayMessage("Loading item data...");
-
-			var ids = new[] {
-				("ROM/118/106.DAT", "ROM/0/4.DAT"), // General
-				("ROM/118/107.DAT", "ROM/0/5.DAT"), // Usable
-				("ROM/118/110.DAT", "ROM/0/8.DAT"), // Automaton
-				("ROM/118/109.DAT", "ROM/0/7.DAT"), // Armor 1
-				("ROM/118/108.DAT", "ROM/0/6.DAT"), // Weapons
-				("ROM/174/48.DAT", "ROM/0/9.DAT"), // Gil
-				("ROM/286/73.DAT", "ROM/286/72.DAT"), // Armor 2
-				("ROM/217/21.DAT", "ROM/217/20.DAT"), // Maze
-				("ROM/288/80.DAT", "ROM/288/79.DAT"), // Instincts
-				("ROM/301/115.DAT", "ROM/301/114.DAT"), // General 2
-				("ROM/387/14.DAT", "ROM/387/13.DAT"), // General 3
-				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
-				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
-				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
-				("ROM/320/26.DAT", "ROM/320/26.DAT"), // Map Markers
-			};
-
-			foreach (var (en, ja) in ids) {
-				var bytesEn = File.ReadAllBytes(GetPath(en));
-				var bytesJa = File.ReadAllBytes(GetPath(ja));
-				ResourceParser.ParseSegments(bytesEn, bytesJa);
-			}
-		} finally {
-			DisplayResult(model["items"].Count != 0);
-		}
-	}
-
-	private static void LoadMainData() {
-		DisplayMessage("Loading main data stream...");
-		try {
-			ResourceParser.ParseMainStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
+			parse();
+			DisplaySuccess();
 		} catch {
 			DisplayError();
 			throw;
 		}
-
-		DisplaySuccess();
 	}
 
-	private static void LoadWeatherData() {
-		DisplayMessage("Loading weather data...");
-		try {
-			WeatherParser.Parse(model);
-		} catch {
-			DisplayError();
-			throw;
-		}
-
-		DisplaySuccess();
+	private static void ParseItems() {
+		model["items"] = ResourceParser.ParseSegments(
+			("ROM/118/106.DAT", "ROM/0/4.DAT"), // General
+			("ROM/118/107.DAT", "ROM/0/5.DAT"), // Usable
+			("ROM/118/110.DAT", "ROM/0/8.DAT"), // Automaton
+			("ROM/118/109.DAT", "ROM/0/7.DAT"), // Armor 1
+			("ROM/118/108.DAT", "ROM/0/6.DAT"), // Weapons
+			("ROM/174/48.DAT", "ROM/0/9.DAT"), // Gil
+			("ROM/286/73.DAT", "ROM/286/72.DAT"), // Armor 2
+			("ROM/217/21.DAT", "ROM/217/20.DAT"), // Maze
+			("ROM/288/80.DAT", "ROM/288/79.DAT"), // Instincts
+			("ROM/301/115.DAT", "ROM/301/114.DAT"), // General 2
+			("ROM/387/14.DAT", "ROM/387/13.DAT") // General 3
+		);
 	}
 
-	private static void LoadBlueMagicData() {
-		DisplayMessage("Loading blue magic data...");
-		try {
-			ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
-		} catch {
-			DisplayError();
-			throw;
-		}
+	private static void ParseActions() {
+		ResourceParser.ParseActionStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
+	}
 
-		DisplaySuccess();
+	private static void ParseMonstrosity() {
+		model["monstrosity"] = ResourceParser.ParseSegments(("ROM/288/67.DAT", "ROM/288/66.DAT"));
+	}
+
+	private static void ParseRoe() {
+		model["roe_objectives"] = ResourceParser.ParseSegments(("ROM/307/16.DAT", "ROM/307/15.DAT"));
+		model["roe_categories"] = ResourceParser.ParseSegments(("ROM/307/24.DAT", "ROM/307/23.DAT"));
+	}
+
+	private static void ParseMapMarkers() {
+		ResourceParser.ParseMapMarkers(File.ReadAllBytes(GetPath("ROM/320/26.DAT")));
+	}
+
+	private static void ParseWeather() {
+		WeatherParser.Parse(model);
+	}
+
+	private static void ParseBlueMagic() {
+		ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
 	}
 
 	private static void ParseStringTables() {
 		foreach (var pair in DatLut) {
-			Console.WriteLine("Loading {0} fields...", pair.Key);
-			ParseFields(pair.Key);
+			WrapParse($"fields for: {pair.Key}", () => ParseFields(pair.Key));
 		}
 	}
 
 	private static void ParseFields(string name) {
-		var result = false;
+		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
 
-		try {
-			var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
+		var amend = model[name].Any();
+		if (!amend) {
+			model[name] = [.. parsed.MaxBy(single => single.Entries.Count).Entries.Select(obj => new ModelObject(obj.Id))];
+		}
 
-			var amend = model[name].Any();
-			if (!amend) {
-				model[name] = [.. parsed.MaxBy(single => single.Entries.Count).Entries.Select(obj => new ModelObject(obj.Id))];
-			}
-
-			foreach (var (fields, entries) in parsed) {
-				foreach (var field in fields.Values) {
-					if (amend) {
-						foreach (var obj in model[name].OfType<ModelObject>()) {
-							obj[field] = entries[obj.Id][field];
-						}
-					} else {
-						foreach (var (obj, entry) in model[name].OfType<ModelObject>().Zip(entries)) {
-							obj[field] = entry[field];
-						}
+		foreach (var (fields, entries) in parsed) {
+			foreach (var field in fields.Values) {
+				if (amend) {
+					foreach (var obj in model[name].OfType<ModelObject>()) {
+						obj[field] = entries[obj.Id][field];
+					}
+				} else {
+					foreach (var (obj, entry) in model[name].OfType<ModelObject>().Zip(entries)) {
+						obj[field] = entry[field];
 					}
 				}
 			}
-
-			result = true;
-		} finally {
-			DisplayResult(result);
 		}
 	}
 

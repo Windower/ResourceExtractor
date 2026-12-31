@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ResourceExtractor.Models;
@@ -36,7 +37,7 @@ public static class ResourceParser {
 		public BlockType Type => (BlockType) (size & 0x7F);
 	}
 
-	public static void ParseMainStream(Span<byte> bytes) {
+	public static void ParseActionStream(Span<byte> bytes) {
 		var reader = new SpanReader(bytes);
 		var header = reader.Read<Header>();
 
@@ -61,7 +62,7 @@ public static class ResourceParser {
 				break;
 			case BlockType.ContainerBegin:
 				reader.Skip(-Unsafe.SizeOf<Header>());
-				ParseMainStream(reader.Remaining());
+				ParseActionStream(reader.Remaining());
 				break;
 			case BlockType.SpellData:
 				ParseSpells(reader.Remaining(), header.Size);
@@ -223,7 +224,7 @@ public static class ResourceParser {
 		spell["_unknown24"] = reader.ReadU8();
 		spell["_unknown25"] = reader.ReadU8();
 		spell["_unknown26"] = reader.ReadU16(); // Always 0x0000
-		Debug.Assert((ushort)spell["_unknown26"] == 0);
+		Debug.Assert((ushort) spell["_unknown26"] == 0);
 
 		// These next 3 bytes indicate whether a spell is accessible through Gifts for specific jobs.
 		reader.Skip(1); // spells["gift_spell_flags"] : 0x08 WHM, 0x10 BLM, 0x20 RDM, 0x80 PLD
@@ -261,56 +262,53 @@ public static class ResourceParser {
 				continue;
 			}
 
-			((ModelObject)spell)["blu_points"] = points;
-			((ModelObject)spell)["physical"] = physical;
+			((ModelObject) spell)["blu_points"] = points;
+			((ModelObject) spell)["physical"] = physical;
 		}
 	}
 
-	public static void ParseSegments(Span<byte> bytesEn, Span<byte> bytesJa) {
+	public static List<Model> ParseSegments(params (string En, string Ja)[] paths) {
 		const int length = 0x1400;
-		for (var offset = 0; offset < bytesEn.Length; offset += length) {
-			var dataEn = bytesEn.Slice(offset, length);
-			var dataJa = bytesJa.Slice(offset, length);
+		var list = new List<Model>(length * paths.Length);
+		foreach (var (en, ja) in paths) {
+			var bytesEn = File.ReadAllBytes(Program.GetPath(en));
+			var bytesJa = File.ReadAllBytes(Program.GetPath(ja));
 
-			dataEn.RotateRight(5);
+			for (var offset = 0; offset < bytesEn.Length; offset += length) {
+				var dataEn = bytesEn.AsSpan().Slice(offset, length);
+				dataEn.RotateRight(5);
 
-			// The english and japanese stream contain the same main item data, so only one stream is needed here
-			// The only difference is in the string handling, hence readerja is still needed later
-			var reader = new SpanReader(dataEn);
+				var reader = new SpanReader(dataEn);
+				var id = reader.ReadU16();
+				if (id == 0) {
+					continue;
+				}
 
-			var id = reader.ReadU16();
-			if (id == 0) {
-				continue;
-			}
-
-			// Parse strings
-			if (id >= 0xE000 && id < 0xF000) {
-				model["roe_objectives"].Add(Segment.Parse(dataEn, dataJa));
-			} else if (id >= 0xF000 && id < 0xF200) {
-				model["monstrosity"].Add(Segment.Parse(dataEn, dataJa));
-			} else if (id >= 0xF200 && id < 0xF600) {
-				model["roe_categories"].Add(Segment.Parse(dataEn, dataJa));
-			} else if (id >= 0xF600 && id < 0xF614) {
-				ParseMapMarkers(ref reader);
-			} else {
-				model["items"].Add(Segment.Parse(dataEn, dataJa));
+				var dataJa = bytesJa.AsSpan().Slice(offset, length);
+				list.Add(Segment.Parse(dataEn, dataJa));
 			}
 		}
+		return list;
 	}
 
-	private static void ParseMapMarkers(ref SpanReader reader) {
-		reader.Skip(0x02);
+	public static void ParseMapMarkers(Span<byte> bytes) {
+		const int length = 0x1400;
+		for (var offset = 0; offset < bytes.Length; offset += length) {
+			var data = bytes.Slice(offset + 4, length - 4);
+			data.RotateRight(5);
 
-		for (var i = 0; i < 0x20; ++i) {
-			model["map_markers"].Add(new ModelObject(reader.ReadI16()) {
-				["type"] = reader.ReadI16(),
-				["zone"] = reader.ReadI16(),
-				["sub_map"] = reader.ReadU8(),
-				["order"] = reader.ReadU8(),
-				["x"] = reader.ReadI32() / 1000.0,
-				["y"] = reader.ReadI32() / 1000.0,
-				["z"] = reader.ReadI32() / 1000.0,
-			});
+			var reader = new SpanReader(data);
+			for (var i = 0; i < 0x20; ++i) {
+				model["map_markers"].Add(new ModelObject(reader.ReadI16()) {
+					["type"] = reader.ReadI16(),
+					["zone"] = reader.ReadI16(),
+					["sub_map"] = reader.ReadU8(),
+					["order"] = reader.ReadU8(),
+					["x"] = reader.ReadI32() / 1000.0,
+					["y"] = reader.ReadI32() / 1000.0,
+					["z"] = reader.ReadI32() / 1000.0,
+				});
+			}
 		}
 	}
 }

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.Win32;
+using ResourceExtractor.Models;
 using ResourceExtractor.Models.Items;
 using ResourceExtractor.Serializers;
 
@@ -339,7 +340,7 @@ internal class Program {
 
 			// Add categories to key items and synchronize IDs between languages for key items
 			var category = "";
-			var keyItems = new Dictionary<int, ModelObject>();
+			var keyItems = new Dictionary<int, KeyItem>();
 			foreach (var ki in model["key_items"].AsEnumerable().Reverse().OfType<ModelObject>()) {
 				var idEn = (int?) ki.GetValueOrDefault("id_en");
 				var idJa = (int?) ki["id_ja"];
@@ -348,15 +349,15 @@ internal class Program {
 					if (ki.English.StartsWith('-')) {
 						category = ki.English[1..];
 					} else if (idEn is not (null or 0)) {
-						var en = keyItems.GetValueOrDefault(idEn.Value, new ModelObject(idEn.Value));
+						var en = keyItems.GetValueOrDefault(idEn.Value, new KeyItem(idEn.Value));
 						en.English = ki.English;
-						en["category"] = category;
+						en.Category = category;
 						keyItems[en.Id] = en;
 					}
 				}
 
 				if (idJa is not (null or 0)) {
-					var ja = keyItems.GetValueOrDefault(idJa.Value, new ModelObject(idJa.Value));
+					var ja = keyItems.GetValueOrDefault(idJa.Value, new KeyItem(idJa.Value));
 					ja.Japanese = ki.Japanese;
 					keyItems[(int) ki["id_ja"]] = ja;
 				}
@@ -366,7 +367,7 @@ internal class Program {
 			// Move item descriptions into separate table
 			model["item_descriptions"] = [];
 			foreach (var item in model["items"].Cast<Item>()) {
-				var description = new ModelObject(item.Id) {
+				var description = new Model(item.Id) {
 					English = item.EnglishDescription,
 					Japanese = item.JapaneseDescription,
 				};

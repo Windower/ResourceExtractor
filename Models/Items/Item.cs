@@ -18,14 +18,10 @@ public abstract class Item : Segment {
 	}
 
 	[FieldInfo]
-	public int? Article { get; set; }
-	[FieldInfo]
-	public string EnglishLogPlural { get; set; }
-	[FieldInfo]
-	public string EnglishDescription { get; set; }
-	[FieldInfo]
-	public string JapaneseDescription { get; set; }
-
-	[FieldInfo]
 	public string Category { get; }
+
+	public int? Article { get; set; }
+	public string EnglishLogPlural { get; set; }
+	public string EnglishDescription { get; set; }
+	public string JapaneseDescription { get; set; }
 }

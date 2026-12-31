@@ -4,7 +4,7 @@ using ResourceExtractor.Models.Items;
 
 namespace ResourceExtractor.Models;
 
-public abstract class Segment(int id) : ModelObject(id) {
+public abstract class Segment(int id) : Model(id) {
 	public static Segment Parse(Span<byte> bytesEn, Span<byte> bytesJa) {
 		var reader = new SpanReader(bytesEn);
 		var id = reader.ReadU16();

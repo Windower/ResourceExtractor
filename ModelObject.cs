@@ -27,14 +27,14 @@ public class Model {
 				.Select(property => new Field(property, property.GetCustomAttribute<FieldInfoAttribute>()))
 				.Where(field => field.Info is not null)
 				.Select(field => field.Info.Name is not null ? field : field with { Info = new(MakeFieldName(field.Property.Name)) })
-				.OrderBy(field => FieldOrder.IndexOf(field.Info.Name) ?? Int32.MaxValue)
+				.OrderBy(field => FieldOrder.IndexOf(field.Property.Name) ?? Int32.MaxValue)
 				.ThenBy(field => field.Info.Name)];
 			FieldsCache[type] = fields;
 		}
 		Fields = fields;
 	}
 
-	private static readonly string[] FieldOrder = ["id", "en", "ja", "enl", "jal"];
+	private static readonly string[] FieldOrder = [nameof(Id), nameof(English), nameof(Japanese), nameof(EnglishLog), nameof(JapaneseLog)];
 
 	public Field[] Fields { get; }
 

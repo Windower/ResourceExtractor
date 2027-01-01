@@ -68,14 +68,6 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
-		["auto_translates"] = new() {
-			["ROM/168/25.DAT"] = new() {
-				[0] = "en",
-			},
-			["ROM/168/24.DAT"] = new() {
-				[0] = "ja",
-			},
-		},
 		["buffs"] = new() {
 			["ROM/180/102.DAT"] = new() {
 				[0] = "en",
@@ -292,6 +284,7 @@ internal class Program {
 		// Needs to happen after zones have been parsed as parts of the string tables
 		WrapParse("weather patterns", ParseWeather);
 		WrapParse("monster abilities", ParseMonsterAbilities);
+		WrapParse("auto translates", ParseAutoTranslates);
 	}
 
 	private static void PostProcess() {
@@ -794,6 +787,10 @@ internal class Program {
 		model["monster_abilities"] = MonsterAbility.Parse();
 	}
 
+	private static void ParseAutoTranslates() {
+		model["auto_translates"] = AutoTranslate.Parse();
+	}
+
 	private static void ParseStringTables() {
 		foreach (var pair in DatLut) {
 			WrapParse($"fields for: {pair.Key}", () => ParseFields(pair.Key));
@@ -801,7 +798,7 @@ internal class Program {
 	}
 
 	private static void ParseFields(string name) {
-		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
+		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DMsgParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
 
 		var amend = model[name].Any();
 		if (!amend) {

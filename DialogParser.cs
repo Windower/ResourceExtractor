@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics.Tensors;
 using System.Runtime.InteropServices;
 
 namespace ResourceExtractor;
@@ -12,9 +13,7 @@ public class DialogParser {
 		reader.Skip(-4);
 
 		var data = reader.Remaining();
-		for (var i = 0; i < data.Length; ++i) {
-			data[i] ^= 0x80;
-		}
+		TensorPrimitives.Xor(data, (byte) 0x80, data);
 
 		var objects = new List<ModelObject>(header.TableSize);
 		for (var i = 0; i < header.TableSize; ++i) {

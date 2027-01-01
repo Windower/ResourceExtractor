@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Numerics;
+using System.Numerics.Tensors;
 using System.Runtime.InteropServices;
 
 namespace ResourceExtractor; 
@@ -17,6 +19,10 @@ public class DMsgParser {
 
 		if (header.Version != 0x0000000300000003) {
 			throw new InvalidOperationException(String.Format(CultureInfo.InvariantCulture, "Invalid format version. [{0:X8}]", header.Version));
+		}
+
+		if (header.Encrypted) {
+			TensorPrimitives.OnesComplement(bytes, bytes);
 		}
 
 		Span<long> table;
@@ -36,16 +42,6 @@ public class DMsgParser {
 
 		var data = reader.Remaining();
 		reader = new SpanReader(data);
-
-		if (header.Encrypted) {
-			for (var i = 0; i < table.Length; ++i) {
-				table[i] = ~table[i];
-			}
-
-			for (var i = 0; i < data.Length; ++i) {
-				data[i] = (byte) ~data[i];
-			}
-		}
 
 		var objects = new List<ModelObject>(header.Count);
 

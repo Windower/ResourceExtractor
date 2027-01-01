@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using System.Runtime.InteropServices;
+using System.Numerics.Tensors;
 
 namespace ResourceExtractor;
 
@@ -23,17 +23,8 @@ public static class ExtensionMethods {
 	public static IEnumerable<T> TrimEnd<T>(this IEnumerable<T> enumerable, T value = default) =>
 		enumerable.Reverse().SkipWhile(element => element.Equals(value)).Reverse();
 
-	public static void RotateRight(this Span<byte> data, int count) {
-		var vectors = MemoryMarshal.Cast<byte, Vector<byte>>(data);
-		foreach (ref var v in vectors) {
-			v = Vector.ShiftRightLogical(v, count) | Vector.ShiftLeft(v, 8 - count);
-		}
-
-		for (var i = vectors.Length * Vector<byte>.Count; i < data.Length; ++i) {
-			var b = data[i];
-			data[i] = (byte) (b >> count | b << (8 - count));
-		}
-	}
+	public static void RotateRight(this Span<byte> data, int count) =>
+		TensorPrimitives.RotateRight(data, count, data);
 
 	public static void Decode(this Span<byte> data) {
 		var b2 = data[2];

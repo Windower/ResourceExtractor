@@ -12,8 +12,6 @@ public class ATParser {
 			var language = reader.ReadU8();
 			var id = reader.ReadU8() << 8 | reader.ReadU8();
 
-			var entry = new ModelObject(id);
-
 			string name;
 
 			if ((id & 0xFF) == 0) {
@@ -27,9 +25,9 @@ public class ATParser {
 				}
 			}
 
-			entry[key] = name;
-
-			objects.Add(entry);
+			objects.Add(new(id) {
+				{ key, name }
+			});
 		}
 		return objects;
 	}

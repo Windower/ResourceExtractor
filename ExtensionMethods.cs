@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
+using System.Runtime.InteropServices;
 
 namespace ResourceExtractor;
 
@@ -22,55 +24,29 @@ public static class ExtensionMethods {
 		enumerable.Reverse().SkipWhile(element => element.Equals(value)).Reverse();
 
 	public static void RotateRight(this Span<byte> data, int count) {
-		for (var i = 0; i < data.Length; i++) {
+		var vectors = MemoryMarshal.Cast<byte, Vector<byte>>(data);
+		foreach (ref var v in vectors) {
+			v = Vector.ShiftRightLogical(v, count) | Vector.ShiftLeft(v, 8 - count);
+		}
+
+		for (var i = vectors.Length * Vector<byte>.Count; i < data.Length; ++i) {
 			var b = data[i];
 			data[i] = (byte) (b >> count | b << (8 - count));
 		}
 	}
 
 	public static void Decode(this Span<byte> data) {
-		if (data.Length < 13) {
-			return;
-		}
-
-		var key = (Math.Abs(CountBits(data[2]) - CountBits(data[11]) + CountBits(data[12])) % 5) switch {
-			0 => 7,
-			1 => 1,
-			2 => 6,
-			3 => 2,
-			4 => 5,
-			_ => 0,
-		};
-
 		var b2 = data[2];
 		var b11 = data[11];
 		var b12 = data[12];
 
-		data.RotateRight(key);
+		ReadOnlySpan<byte> keys = [7, 1, 6, 2, 5];
+		var index = Math.Abs(BitOperations.PopCount(b2) - BitOperations.PopCount(b11) + BitOperations.PopCount(b12)) % 5;
+		data.RotateRight(keys[index]);
 
 		data[2] = b2;
 		data[11] = b11;
 		data[12] = b12;
-	}
-
-	public static string Prefix(this AbilityType value) {
-		return value switch {
-			AbilityType.Misc or AbilityType.JobTrait => "/echo",
-			AbilityType.JobAbility or AbilityType.CorsairRoll or AbilityType.CorsairShot or AbilityType.Samba or AbilityType.Waltz or AbilityType.Step or AbilityType.Jig or AbilityType.Flourish1 or AbilityType.Flourish2 or AbilityType.Flourish3 or AbilityType.Scholar or AbilityType.Rune or AbilityType.Ward or AbilityType.Effusion => "/jobability",
-			AbilityType.WeaponSkill => "/weaponskill",
-			AbilityType.MonsterSkill => "/monsterskill",
-			AbilityType.PetCommand or AbilityType.BloodPactWard or AbilityType.BloodPactRage or AbilityType.Monster => "/pet",
-			_ => "/unknown",
-		};
-	}
-
-	public static string Prefix(this MagicType value) {
-		return value switch {
-			MagicType.WhiteMagic or MagicType.BlackMagic or MagicType.SummonerPact or MagicType.BlueMagic or MagicType.Geomancy or MagicType.Trust => "/magic",
-			MagicType.BardSong => "/song",
-			MagicType.Ninjutsu => "/ninjutsu",
-			_ => "/unknown",
-		};
 	}
 
 	public static object Parse(this string value) {
@@ -93,17 +69,6 @@ public static class ExtensionMethods {
 			.ToDictionary(kvp => Parse(kvp[0][1..^1]), kvp => Parse(kvp[1]));
 	}
 
-	private static int CountBits(byte b) {
-		var count = 0;
-
-		while (b != 0) {
-			if ((b & 1) != 0) {
-				++count;
-			}
-
-			b >>= 1;
-		}
-
-		return count;
-	}
+	public static T? IfPositive<T>(this T value) where T : struct, INumber<T> =>
+		value > T.Zero ? value : null;
 }

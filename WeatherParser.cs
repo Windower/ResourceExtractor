@@ -19,7 +19,7 @@ public static class WeatherParser {
 		new("ROM/188/66.DAT", "ROM/188/67.DAT", 100, 200),
 	];
 
-	public static void Parse(Dictionary<string, List<ModelObject>> model) {
+	public static void Parse(Dictionary<string, List<Model>> model) {
 		foreach (var (index, table) in Tables.Index()) {
 			var offset = index * 0x100;
 
@@ -28,7 +28,7 @@ public static class WeatherParser {
 		}
 	}
 
-	private static void ParseZoneTable(List<ModelObject> zones, Table table, int offset) {
+	private static void ParseZoneTable(List<Model> zones, Table table, int offset) {
 		using var stream = File.OpenRead(Program.GetPath(table.ZoneTablePath));
 		var data = new byte[0x100];
 		stream.Read(data);
@@ -39,11 +39,11 @@ public static class WeatherParser {
 				continue;
 			}
 
-			zone["weather_pattern"] = data[index] + offset;
+			((ModelObject)zone)["weather_pattern"] = data[index] + offset;
 		}
 	}
 
-	private static void ParsePatterns(List<ModelObject> patterns, Table table, int offset) {
+	private static void ParsePatterns(List<Model> patterns, Table table, int offset) {
 		var file = File.ReadAllBytes(Program.GetPath(table.PatternTablePath));
 		patterns.AddRange(file.Chunk(RecordSize).Select((raw, index) => new ModelObject(offset + index) {
 			["days"] = new ZeroList<ZeroList<sbyte?>>(raw

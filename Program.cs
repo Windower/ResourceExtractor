@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -8,12 +7,14 @@ using System.Linq;
 using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.Win32;
+using ResourceExtractor.Models;
+using ResourceExtractor.Models.Items;
 using ResourceExtractor.Serializers;
 
 namespace ResourceExtractor;
 
 internal class Program {
-	private static Dictionary<string, List<ModelObject>> model;
+	private static Dictionary<string, List<Model>> model;
 	private static readonly string[] categories = [
 		"action_messages",
 		"actions",
@@ -225,15 +226,8 @@ internal class Program {
 
 			ResourceParser.Initialize(model);
 
-			LoadItemData(); // Items, Monstrosity, Map Markers
-			LoadMainData(); // Abilities, Spells
-			LoadBlueMagicData(); // Blue Magic
 			LoadBuffData(); // Buffs
-
-			ParseStringTables();
-			Console.WriteLine();
-
-			LoadWeatherData();
+			Parse();
 			Console.WriteLine();
 
 			PostProcess();
@@ -296,6 +290,18 @@ internal class Program {
 		}
 	}
 
+	private static void Parse() {
+		WrapParse("items", ParseItems);
+		WrapParse("actions", ParseActions);
+		WrapParse("RoE data", ParseRoe);
+		WrapParse("monstrosity", ParseMonstrosity);
+		WrapParse("map markers", ParseMapMarkers);
+		WrapParse("blue magic data", ParseBlueMagic);
+		ParseStringTables();
+		// Needs to happen after zones have been parsed as parts of the string tables
+		WrapParse("weather patterns", ParseWeather);
+	}
+
 	private static void PostProcess() {
 		Console.WriteLine("Post-processing parsed data...");
 
@@ -313,7 +319,7 @@ internal class Program {
 
 			// Populate ability recast table with proper names
 			foreach (var recast in model["ability_recasts"]) {
-				foreach (var action in model["actions"]) {
+				foreach (var action in model["actions"].OfType<ModelObject>()) {
 					if (recast.Id != (short) action["recast_id"]) {
 						continue;
 					}
@@ -325,7 +331,7 @@ internal class Program {
 			}
 
 			// Trust party member name defaults:
-			foreach (var spell in model["spells"]) {
+			foreach (var spell in model["spells"].OfType<ModelObject>()) {
 				if (!(spell.ContainsKey("type") && spell["type"] is MagicType.Trust && spell.English is not null)) {
 					continue;
 				}
@@ -335,8 +341,8 @@ internal class Program {
 
 			// Add categories to key items and synchronize IDs between languages for key items
 			var category = "";
-			var keyItems = new Dictionary<int, ModelObject>();
-			foreach (var ki in model["key_items"].AsEnumerable().Reverse()) {
+			var keyItems = new Dictionary<int, KeyItem>();
+			foreach (var ki in model["key_items"].AsEnumerable().Reverse().OfType<ModelObject>()) {
 				var idEn = (int?) ki.GetValueOrDefault("id_en");
 				var idJa = (int?) ki["id_ja"];
 
@@ -344,38 +350,31 @@ internal class Program {
 					if (ki.English.StartsWith('-')) {
 						category = ki.English[1..];
 					} else if (idEn is not (null or 0)) {
-						var en = keyItems.GetValueOrDefault(idEn.Value, new ModelObject(idEn.Value));
+						var en = keyItems.GetValueOrDefault(idEn.Value, new KeyItem(idEn.Value));
 						en.English = ki.English;
-						en["category"] = category;
+						en.Category = category;
 						keyItems[en.Id] = en;
 					}
 				}
 
 				if (idJa is not (null or 0)) {
-					var ja = keyItems.GetValueOrDefault(idJa.Value, new ModelObject(idJa.Value));
+					var ja = keyItems.GetValueOrDefault(idJa.Value, new KeyItem(idJa.Value));
 					ja.Japanese = ki.Japanese;
 					keyItems[(int) ki["id_ja"]] = ja;
 				}
 			}
 			model["key_items"] = [.. keyItems.Values.OrderBy(key_item => key_item.Id)];
 
-			// The AH sorting value is the resource ID/Subtype for automaton items
-			foreach (var item in model["items"]) {
-				if (item["category"] is "Automaton") {
-					item["subtype"] = item["_sort"];
-				}
-			}
-
 			// Move item descriptions into separate table
 			model["item_descriptions"] = [];
-			foreach (var item in model["items"]) {
-				var description = new ModelObject(item.Id) {
-					English = (string)item["endesc"],
-					Japanese = (string)item["jadesc"],
+			foreach (var item in model["items"].Cast<Item>()) {
+				var description = new Model(item.Id) {
+					English = item.EnglishDescription,
+					Japanese = item.JapaneseDescription,
 				};
 
-				item.Remove("endesc");
-				item.Remove("jadesc");
+				item.EnglishDescription = null;
+				item.JapaneseDescription = null;
 
 				model["item_descriptions"].Add(description);
 			}
@@ -387,57 +386,53 @@ internal class Program {
 				[26] = "Marksmanship",
 				[48] = "Fishing",
 			};
-			foreach (var item in model["items"]) {
-				if (!item.ContainsKey("slots") || !item.ContainsKey("skill") || !rangeSlotSkills.ContainsKey((byte) item["skill"])) {
-					continue;
-				}
-
-				var skill = rangeSlotSkills[(byte) item["skill"]];
-				var ammo = (ushort) item["slots"] == ammoSlot;
+			foreach (var weapon in model["items"].OfType<Weapon>().Where(weapon => rangeSlotSkills.ContainsKey(weapon.Skill))) {
+				var skill = rangeSlotSkills[weapon.Skill];
+				var ammo = weapon.Slots == ammoSlot;
 				if (skill == "Archery") {
 					if (ammo) {
-						item["ammo_type"] = "Arrow";
+						weapon.AmmoType = "Arrow";
 					} else {
-						item["range_type"] = "Bow";
+						weapon.RangeType = "Bow";
 					}
 				} else if (skill == "Marksmanship") {
 					if (ammo) {
-						if (item.Japanese.Contains("ブレット") || item.English.Contains("Bullet")) {
-							item["ammo_type"] = "Bullet";
-						} else if (item.Japanese.Contains("シェル") || item.English.Contains("Shell")) {
-							item["ammo_type"] = "Shell";
-						} else if (item.Japanese.Contains("ボルト") || item.English.Contains("Bolt")) {
-							item["ammo_type"] = "Bolt";
+						if (weapon.Japanese.Contains("ブレット") || weapon.English.Contains("Bullet")) {
+							weapon.AmmoType = "Bullet";
+						} else if (weapon.Japanese.Contains("シェル") || weapon.English.Contains("Shell")) {
+							weapon.AmmoType = "Shell";
+						} else if (weapon.Japanese.Contains("ボルト") || weapon.English.Contains("Bolt")) {
+							weapon.AmmoType = "Bolt";
 						}
 					} else {
-						if ((short) item["delay"] >= 700 && (short) item["delay"] < 999) {
-							item["range_type"] = "Cannon";
-						} else if ((short) item["delay"] > 450 || ((uint) item["jobs"] & corJobFlag) == corJobFlag) {
-							item["range_type"] = "Gun";
+						if (weapon.Delay is >= 700 and < 999) {
+							weapon.RangeType = "Cannon";
+						} else if (weapon.Delay is > 450 || (weapon.Jobs & corJobFlag) == corJobFlag) {
+							weapon.RangeType = "Gun";
 						} else {
-							item["range_type"] = "Crossbow";
+							weapon.RangeType = "Crossbow";
 						}
 					}
 				} else if (skill == "Fishing") {
 					if (ammo) {
-						item["ammo_type"] = "Bait";
+						weapon.AmmoType = "Bait";
 					} else {
-						item["range_type"] = "Fishing Rod";
+						weapon.RangeType = "Fishing Rod";
 					}
 				}
 			}
 
 			// Move item grammar into separate table
 			model["items_grammar"] = [];
-			foreach (var item in model["items"]) {
+			foreach (var item in model["items"].Cast<Item>()) {
 				if (IsValidObject("items", item)) {
 					var grammar = new ModelObject(item.Id) {
-						["plural"] = item["enlp"],
-						["article"] = item["art"]
+						["plural"] = item.EnglishLogPlural,
+						["article"] = item.Article,
 					};
 
-					item.Remove("enlp");
-					item.Remove("art");
+					item.EnglishLogPlural = null;
+					item.Article = null;
 
 					model["items_grammar"].Add(grammar);
 				}
@@ -470,7 +465,7 @@ internal class Program {
 			}
 
 			// Split abilities into categories
-			foreach (var action in model["actions"]) {
+			foreach (var action in model["actions"].OfType<ModelObject>()) {
 				// Weapon skill
 				if (action.Id >= 0x0000 && action.Id < 0x0200) {
 					action.Remove("monster_level");
@@ -535,8 +530,8 @@ internal class Program {
 					continue;
 				}
 
-				model["merit_points"][meritPoint.Id - 1]["endesc"] = meritPoint.English;
-				model["merit_points"][meritPoint.Id - 1]["jadesc"] = meritPoint.Japanese;
+				((ModelObject) model["merit_points"][meritPoint.Id - 1])["endesc"] = meritPoint.English;
+				((ModelObject) model["merit_points"][meritPoint.Id - 1])["jadesc"] = meritPoint.Japanese;
 
 				meritPoint.Id = 0;
 			}
@@ -556,8 +551,8 @@ internal class Program {
 					continue;
 				}
 
-				model["job_points"][jobPoint.Id - 1]["endesc"] = jobPoint.English;
-				model["job_points"][jobPoint.Id - 1]["jadesc"] = jobPoint.Japanese;
+				((ModelObject) model["job_points"][jobPoint.Id - 1])["endesc"] = jobPoint.English;
+				((ModelObject) model["job_points"][jobPoint.Id - 1])["jadesc"] = jobPoint.Japanese;
 
 				jobPoint.Id = 0;
 			}
@@ -578,13 +573,13 @@ internal class Program {
 					["max_level"] = alterEgoData[chunk[0].Id / 2],
 				})];
 
-			foreach (var mount in model["mounts"]) {
+			foreach (var mount in model["mounts"].OfType<ModelObject>()) {
 				mount["prefix"] = "/mount";
 			}
 
 			model["weather"].RemoveAll(weather => weather.Id >= 20);
 
-			model["map_markers"].RemoveAll(marker => (short)marker["zone"] == 0);
+			model["map_markers"].RemoveAll(marker => (short) ((ModelObject) marker)["zone"] == 0);
 
 			success = true;
 		} finally {
@@ -708,26 +703,6 @@ internal class Program {
 				LuaFile.Write(OutDir, name, entries);
 			} else {
 				LuaFile.Write(Path.Combine(OutDir, "resources", "lua"), name, entries);
-				var xml = new XDocument(new XDeclaration("1.0", "utf-8", null), new XElement(name));
-				foreach (var obj in entries) {
-					var xmlelement = new XElement("o");
-					foreach (var pair in obj) {
-						//TODO: Level dictionaries are currently messed up on XML output
-						if (pair.Key.StartsWith('_')) {
-							continue;
-						}
-
-						if (pair.Value is not string && pair.Value is IEnumerable) {
-							xmlelement.SetAttributeValue(pair.Key, LuaAttribute.MakeValue(pair.Value));
-						} else {
-							xmlelement.SetAttributeValue(pair.Key, pair.Value);
-						}
-					}
-
-					xml.Root.Add(xmlelement);
-				}
-				xml.Root.ReplaceNodes(xml.Root.Elements().OrderBy(e => (uint) ((int?) e.Attribute("id") ?? 0)));
-				xml.Save(Path.Combine(OutDir, "resources", "xml", FormattableString.Invariant($"{name}.xml")));
 			}
 		} catch {
 			DisplayError();
@@ -765,7 +740,7 @@ internal class Program {
 					}
 
 					foreach (var attr in fix.Attributes()) {
-						element[attr.Name.LocalName] = attr.Value.Parse();
+						((ModelObject)element)[attr.Name.LocalName] = attr.Value.Parse();
 					}
 				}
 			}
@@ -777,74 +752,56 @@ internal class Program {
 		DisplaySuccess();
 	}
 
-	private static void LoadItemData() {
-		model["items"] = [];
-
+	private static void WrapParse(string tag, Action parse) {
+		DisplayMessage($"Parsing {tag}...");
 		try {
-			DisplayMessage("Loading item data...");
-
-			var ids = new[] {
-				("ROM/118/106.DAT", "ROM/0/4.DAT"), // General
-				("ROM/118/107.DAT", "ROM/0/5.DAT"), // Usable
-				("ROM/118/110.DAT", "ROM/0/8.DAT"), // Automaton
-				("ROM/118/109.DAT", "ROM/0/7.DAT"), // Armor 1
-				("ROM/118/108.DAT", "ROM/0/6.DAT"), // Weapons
-				("ROM/174/48.DAT", "ROM/0/9.DAT"), // Gil
-				("ROM/286/73.DAT", "ROM/286/72.DAT"), // Armor 2
-				("ROM/217/21.DAT", "ROM/217/20.DAT"), // Maze
-				("ROM/288/80.DAT", "ROM/288/79.DAT"), // Instincts
-				("ROM/301/115.DAT", "ROM/301/114.DAT"), // General 2
-				("ROM/387/14.DAT", "ROM/387/13.DAT"), // General 3
-				("ROM/288/67.DAT", "ROM/288/66.DAT"), // Monstrosity
-				("ROM/307/16.DAT", "ROM/307/15.DAT"), // RoE Objectives
-				("ROM/307/24.DAT", "ROM/307/23.DAT"), // RoE Categories
-				("ROM/320/26.DAT", "ROM/320/26.DAT"), // Map Markers
-			};
-
-			foreach (var (en, ja) in ids) {
-				var bytesEn = File.ReadAllBytes(GetPath(en));
-				var bytesJa = File.ReadAllBytes(GetPath(ja));
-				ResourceParser.ParseItems(bytesEn, bytesJa);
-			}
-		} finally {
-			DisplayResult(model["items"].Count != 0);
-		}
-	}
-
-	private static void LoadMainData() {
-		DisplayMessage("Loading main data stream...");
-		try {
-			ResourceParser.ParseMainStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
+			parse();
+			DisplaySuccess();
 		} catch {
 			DisplayError();
 			throw;
 		}
-
-		DisplaySuccess();
 	}
 
-	private static void LoadWeatherData() {
-		DisplayMessage("Loading weather data...");
-		try {
-			WeatherParser.Parse(model);
-		} catch {
-			DisplayError();
-			throw;
-		}
-
-		DisplaySuccess();
+	private static void ParseItems() {
+		model["items"] = ResourceParser.ParseSegments(
+			("ROM/118/106.DAT", "ROM/0/4.DAT"), // General
+			("ROM/118/107.DAT", "ROM/0/5.DAT"), // Usable
+			("ROM/118/110.DAT", "ROM/0/8.DAT"), // Automaton
+			("ROM/118/109.DAT", "ROM/0/7.DAT"), // Armor 1
+			("ROM/118/108.DAT", "ROM/0/6.DAT"), // Weapons
+			("ROM/174/48.DAT", "ROM/0/9.DAT"), // Gil
+			("ROM/286/73.DAT", "ROM/286/72.DAT"), // Armor 2
+			("ROM/217/21.DAT", "ROM/217/20.DAT"), // Maze
+			("ROM/288/80.DAT", "ROM/288/79.DAT"), // Instincts
+			("ROM/301/115.DAT", "ROM/301/114.DAT"), // General 2
+			("ROM/387/14.DAT", "ROM/387/13.DAT") // General 3
+		);
 	}
 
-	private static void LoadBlueMagicData() {
-		DisplayMessage("Loading blue magic data...");
-		try {
-			ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
-		} catch {
-			DisplayError();
-			throw;
-		}
+	private static void ParseActions() {
+		ResourceParser.ParseActionStream(File.ReadAllBytes(GetPath("ROM/118/114.DAT")));
+	}
 
-		DisplaySuccess();
+	private static void ParseMonstrosity() {
+		model["monstrosity"] = ResourceParser.ParseSegments(("ROM/288/67.DAT", "ROM/288/66.DAT"));
+	}
+
+	private static void ParseRoe() {
+		model["roe_objectives"] = ResourceParser.ParseSegments(("ROM/307/16.DAT", "ROM/307/15.DAT"));
+		model["roe_categories"] = ResourceParser.ParseSegments(("ROM/307/24.DAT", "ROM/307/23.DAT"));
+	}
+
+	private static void ParseMapMarkers() {
+		ResourceParser.ParseMapMarkers(File.ReadAllBytes(GetPath("ROM/320/26.DAT")));
+	}
+
+	private static void ParseWeather() {
+		WeatherParser.Parse(model);
+	}
+
+	private static void ParseBlueMagic() {
+		ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
 	}
 
 	private static void LoadBuffData() {
@@ -863,39 +820,30 @@ internal class Program {
 
 	private static void ParseStringTables() {
 		foreach (var pair in DatLut) {
-			Console.WriteLine("Loading {0} fields...", pair.Key);
-			ParseFields(pair.Key);
+			WrapParse($"fields for: {pair.Key}", () => ParseFields(pair.Key));
 		}
 	}
 
 	private static void ParseFields(string name) {
-		var result = false;
+		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
 
-		try {
-			var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DatParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
+		var amend = model[name].Any();
+		if (!amend) {
+			model[name] = [.. parsed.MaxBy(single => single.Entries.Count).Entries.Select(obj => new ModelObject(obj.Id))];
+		}
 
-			var amend = model[name].Any();
-			if (!amend) {
-				model[name] = [.. parsed.MaxBy(single => single.Entries.Count).Entries.Select(obj => new ModelObject(obj.Id))];
-			}
-
-			foreach (var (fields, entries) in parsed) {
-				foreach (var field in fields.Values) {
-					if (amend) {
-						foreach (var obj in model[name]) {
-							obj[field] = entries[obj.Id][field];
-						}
-					} else {
-						foreach (var (obj, entry) in model[name].Zip(entries)) {
-							obj[field] = entry[field];
-						}
+		foreach (var (fields, entries) in parsed) {
+			foreach (var field in fields.Values) {
+				if (amend) {
+					foreach (var obj in model[name].OfType<ModelObject>()) {
+						obj[field] = entries[obj.Id][field];
+					}
+				} else {
+					foreach (var (obj, entry) in model[name].OfType<ModelObject>().Zip(entries)) {
+						obj[field] = entry[field];
 					}
 				}
 			}
-
-			result = true;
-		} finally {
-			DisplayResult(result);
 		}
 	}
 
@@ -905,10 +853,10 @@ internal class Program {
 		["zones"] = ["none"]
 	};
 
-	public static bool IsValidObject(string name, ModelObject obj) =>
+	public static bool IsValidObject(string name, Model obj) =>
 		HasValidName(IgnoreStrings.TryGetValue(name, out var value) ? value : [], obj);
 
-	private static bool HasValidName(string[] ignore, ModelObject res) =>
+	private static bool HasValidName(string[] ignore, Model res) =>
 		new[] { res.English, res.Japanese }.All(value => value is null || value is string str && !(ignore.Contains(str) || str is "" || str[0] is '.' or '0' or '#'));
 
 	private static void ExtractMaps() {

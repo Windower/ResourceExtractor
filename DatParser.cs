@@ -14,11 +14,6 @@ public static class DatParser {
 			return DMsgParser.Parse(bytes, fields);
 		}
 
-		// Dialog format
-		if ((format & 0x10000000) > 0 && format % 0x10000000 == (ulong) reader.Length - 4) {
-			return DialogParser.Parse(bytes, fields[0]);
-		}
-
 		// Auto-translate files (no specific format)
 		if ((format & 0xFFFFFCFF) == 0x00010002) {
 			return ATParser.Parse(bytes, fields[0]);

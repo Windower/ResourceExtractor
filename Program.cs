@@ -124,14 +124,6 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
-		["monster_abilities"] = new() {
-			["ROM/27/80.DAT"] = new() {
-				[0] = "en",
-			},
-			["ROM/27/79.DAT"] = new() {
-				[0] = "ja",
-			},
-		},
 		["moon_phases"] = new() {
 			["ROM/165/82.DAT"] = new() {
 				[0] = "en",
@@ -299,6 +291,7 @@ internal class Program {
 		ParseStringTables();
 		// Needs to happen after zones have been parsed as parts of the string tables
 		WrapParse("weather patterns", ParseWeather);
+		WrapParse("monster abilities", ParseMonsterAbilities);
 	}
 
 	private static void PostProcess() {
@@ -509,12 +502,6 @@ internal class Program {
 				}
 			}
 			model.Remove("actions");
-
-
-			// Shift monster abilities up by 0x100
-			foreach (var monsterAbility in model["monster_abilities"]) {
-				monsterAbility.Id += 0x100;
-			}
 
 			// Split merit point names/descriptions and filter garbage values
 			foreach (var meritPoint in model["merit_points"]) {
@@ -801,6 +788,10 @@ internal class Program {
 
 	private static void ParseBlueMagic() {
 		ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
+	}
+
+	private static void ParseMonsterAbilities() {
+		model["monster_abilities"] = MonsterAbility.Parse();
 	}
 
 	private static void ParseStringTables() {

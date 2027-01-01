@@ -267,6 +267,34 @@ public static class ResourceParser {
 		}
 	}
 
+	public static void ParseBuffs(Span<byte> bytesEn, Span<byte> bytesJa) {
+		const int length = 0x1800;
+		var count = bytesEn.Length / length;
+		for (var i = 0; i < count; i++) {
+			var dataEn = bytesEn.Slice(i * length, 0x280);
+			var dataJa = bytesJa.Slice(i * length, 0x280);
+
+			dataEn.Decode();
+			dataJa.Decode();
+
+			var readerEn = new SpanReader(dataEn);
+			var readerJa = new SpanReader(dataJa);
+
+			readerEn.ReadI16(); // ID, not always the same as the index
+			var buff = new ModelObject(i) {
+				["can_cancel"] = readerEn.ReadU8() != 0,
+				["hide_timer"] = readerEn.ReadU8() != 0,
+			};
+			readerEn.Skip(0x28);
+			readerJa.Seek(readerEn.Position);
+
+			buff["endesc"] = ShiftJis.Parse(readerEn.Remaining());
+			buff["jadesc"] = ShiftJis.Parse(readerJa.Remaining());
+
+			model["buffs"].Add(buff);
+		}
+	}
+
 	public static List<Model> ParseSegments(params (string En, string Ja)[] paths) {
 		const int length = 0x1400;
 		var list = new List<Model>(length * paths.Length);

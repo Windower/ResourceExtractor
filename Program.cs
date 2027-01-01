@@ -296,6 +296,7 @@ internal class Program {
 		WrapParse("monstrosity", ParseMonstrosity);
 		WrapParse("map markers", ParseMapMarkers);
 		WrapParse("blue magic data", ParseBlueMagic);
+		WrapParse("buffs", ParseBuffs);
 		ParseStringTables();
 		// Needs to happen after zones have been parsed as parts of the string tables
 		WrapParse("weather patterns", ParseWeather);
@@ -801,6 +802,12 @@ internal class Program {
 
 	private static void ParseBlueMagic() {
 		ResourceParser.ParseBlueMagic(File.ReadAllBytes(GetPath("ROM/165/113.DAT")));
+	}
+
+	private static void ParseBuffs() {
+		var bytesEn = File.ReadAllBytes(GetPath("ROM/119/57.DAT"));
+		var bytesJa = File.ReadAllBytes(GetPath("ROM/0/12.DAT"));
+		ResourceParser.ParseBuffs(bytesEn, bytesJa);
 	}
 
 	private static void ParseStringTables() {

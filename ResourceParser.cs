@@ -285,11 +285,11 @@ public static class ResourceParser {
 				["can_cancel"] = readerEn.ReadU8() != 0,
 				["hide_timer"] = readerEn.ReadU8() != 0,
 			};
-			readerEn.ReadU32();
+			readerEn.Skip(0x28);
 			readerJa.Seek(readerEn.Position);
 
-			buff["endesc"] = DecodeEntry(ref readerEn, StringIndex.Name);
-			buff["jadesc"] = DecodeEntry(ref readerJa, StringIndex.Name);
+			buff["endesc"] = ShiftJis.Parse(readerEn.Remaining());
+			buff["jadesc"] = ShiftJis.Parse(readerJa.Remaining());
 
 			model["buffs"].Add(buff);
 		}

@@ -15,8 +15,8 @@ public abstract class Segment(int id) : Model(id) {
 		ParseStrings(ref reader, bytesJa, model);
 		return model;
 
-		static Segment Disambiguate(int id, ref SpanReader reader) {
-			return id switch {
+		static Segment Disambiguate(int id, ref SpanReader reader) =>
+			id switch {
 				< 0x1000 => new General(id, ref reader),
 				< 0x2000 => new Usable(id, ref reader),
 				< 0x2200 => new Automaton(id, ref reader),
@@ -31,9 +31,8 @@ public abstract class Segment(int id) : Model(id) {
 				< 0xF200 => new Monstrosity(id, ref reader),
 				< 0xF600 => new RoeCategory(id, ref reader),
 				0xFFFF => new Gil(id, ref reader),
-				_ => throw new NotSupportedException("Unknown item ID range."),
+				_ => throw new NotSupportedException("Unknown segment ID range."),
 			};
-		}
 	}
 
 	private static void ParseStrings(ref SpanReader readerEn, Span<byte> bytesJa, Segment segment) {

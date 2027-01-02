@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Xml.Linq;
 using Microsoft.Win32;
 using ResourceExtractor.Models;
+using ResourceExtractor.Models.Abilities;
 using ResourceExtractor.Models.Items;
 using ResourceExtractor.Serializers;
 
@@ -17,7 +18,6 @@ internal class Program {
 	private static Dictionary<string, List<Model>> model;
 	private static readonly string[] categories = [
 		"action_messages",
-		"actions",
 		"ability_recasts",
 		"items",
 		"job_abilities",
@@ -44,14 +44,6 @@ internal class Program {
 		//		{0, "ja"},
 		//	},
 		//},
-		["actions"] = new() {
-			["ROM/181/72.DAT"] = new() {
-				[0] = "en",
-			},
-			["ROM/181/68.DAT"] = new() {
-				[0] = "ja",
-			},
-		},
 		["alter_ego_points"] = new() {
 			["ROM/384/121.DAT"] = new() {
 				[0] = "en",
@@ -277,6 +269,7 @@ internal class Program {
 		WrapParse("weather patterns", ParseWeather);
 		WrapParse("monster abilities", ParseMonsterAbilities);
 		WrapParse("auto translates", ParseAutoTranslates);
+		WrapParse("ability recasts", ParseAbilityRecasts);
 	}
 
 	private static void PostProcess() {
@@ -291,19 +284,6 @@ internal class Program {
 			foreach (var buff in model["buffs"]) {
 				if (buff.Japanese is not null) {
 					buff.JapaneseLog = buff.Japanese;
-				}
-			}
-
-			// Populate ability recast table with proper names
-			foreach (var recast in model["ability_recasts"]) {
-				foreach (var action in model["actions"].OfType<ModelObject>()) {
-					if (recast.Id != (short) action["recast_id"]) {
-						continue;
-					}
-
-					recast.English = action.English;
-					recast.Japanese = action.Japanese;
-					break;
 				}
 			}
 
@@ -418,9 +398,22 @@ internal class Program {
 					'A' => "zones",
 					'C' => "spells",
 					'J' => "jobs",
-					'Y' => "actions",
-					_ => throw new InvalidDataException(String.Format("Unknown auto-translate code: {0}", at.English)),
+					'Y' => "abilities",
+					_ => throw new InvalidDataException($"Unknown auto-translate code: {at.English}"),
 				};
+
+				if (key == "abilities") {
+					var (action, offset) = id switch {
+						< WeaponSkill.Limit => ("weapon_skills", WeaponSkill.Offset),
+						< JobAbility.Limit => ("job_abilities", JobAbility.Offset),
+						< JobTrait.Limit => ("job_traits", JobTrait.Offset),
+						< MonsterSkill.Limit => ("monster_skills", MonsterSkill.Offset),
+						_ => throw new InvalidDataException($"Auto-translate ability ID out of range: {id}"),
+					};
+					key = action;
+					id -= offset;
+				}
+
 				foreach (var entry in model[key]) {
 					if (entry.Id != id) {
 						continue;
@@ -431,53 +424,6 @@ internal class Program {
 					break;
 				}
 			}
-
-			// Split abilities into categories
-			foreach (var action in model["actions"].OfType<ModelObject>()) {
-				// Weapon skill
-				if (action.Id >= 0x0000 && action.Id < 0x0200) {
-					action.Remove("monster_level");
-					action.Remove("mp_cost");
-					action.Remove("recast_id");
-					action.Remove("tp_cost");
-					action.Remove("type");
-
-					model["weapon_skills"].Add(action);
-				}
-				// Job ability
-				else if (action.Id >= 0x0200 && action.Id < 0x0600) {
-					action.Id -= 0x0200;
-
-					action.Remove("monster_level");
-
-					model["job_abilities"].Add(action);
-				}
-				// Job traits
-				else if (action.Id >= 0x0600 && action.Id < 0x0700) {
-					action.Id -= 0x0600;
-
-					action.Remove("monster_level");
-					action.Remove("mp_cost");
-					action.Remove("prefix");
-					action.Remove("recast_id");
-					action.Remove("tp_cost");
-					action.Remove("type");
-
-					model["job_traits"].Add(action);
-				}
-				// Monstrosity
-				else if (action.Id >= 0x0700) {
-					// Monster skills start at 256
-					action.Id -= 0x0600;
-
-					action.Remove("mp_cost");
-					action.Remove("recast_id");
-					action.Remove("type");
-
-					model["monster_skills"].Add(action);
-				}
-			}
-			model.Remove("actions");
 
 			// Split merit point names/descriptions and filter garbage values
 			foreach (var meritPoint in model["merit_points"]) {
@@ -772,6 +718,10 @@ internal class Program {
 
 	private static void ParseAutoTranslates() {
 		model["auto_translates"] = AutoTranslate.Parse();
+	}
+
+	private static void ParseAbilityRecasts() {
+		model["ability_recasts"] = AbilityRecast.Parse(model["job_abilities"].Cast<JobAbility>());
 	}
 
 	private static void ParseStringTables() {

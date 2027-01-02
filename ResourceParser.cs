@@ -68,71 +68,9 @@ public static class ResourceParser {
 				model["spells"] = Spell.Parse(reader.Remaining()[.. header.Size]);
 				break;
 			case BlockType.AbilityData:
-				ParseAbilities(reader.Remaining(), header.Size);
+				(model["weapon_skills"], model["job_abilities"], model["job_traits"], model["monster_skills"]) = Ability.Parse(reader.Remaining()[.. header.Size]);
 				break;
 		}
-	}
-
-	private static ModelObject ParseAbility(ref SpanReader reader) {
-		var action = new ModelObject(reader.ReadI16()) {
-			["type"] = (AbilityType) reader.ReadU8(),
-			["element"] = reader.ReadU8() & 0x07,
-			["icon_id"] = reader.ReadI16(),
-			["mp_cost"] = reader.ReadI16(),
-			["recast_id"] = reader.ReadI16(),
-			["targets"] = reader.ReadI16(),
-			["tp_cost"] = reader.ReadI16(),
-			["_unknown0"] = reader.ReadU8(), // 0x12 for Ready, 0x16 for Ward, 0x17 for Effusion, 0x00 for every other valid ability
-			["monster_level"] = reader.ReadI8(),
-			["range"] = reader.ReadI8() % 0xF
-		};
-
-		action["prefix"] = (AbilityType) action["type"] switch {
-			AbilityType.Misc or AbilityType.JobTrait => "/echo",
-			AbilityType.JobAbility or AbilityType.CorsairRoll or AbilityType.CorsairShot or AbilityType.Samba or AbilityType.Waltz or AbilityType.Step or AbilityType.Jig or AbilityType.Flourish1 or AbilityType.Flourish2 or AbilityType.Flourish3 or AbilityType.Scholar or AbilityType.Rune or AbilityType.Ward or AbilityType.Effusion => "/jobability",
-			AbilityType.WeaponSkill => "/weaponskill",
-			AbilityType.MonsterSkill => "/monsterskill",
-			AbilityType.PetCommand or AbilityType.BloodPactWard or AbilityType.BloodPactRage or AbilityType.Monster => "/pet",
-			_ => "/unknown",
-		};
-
-		if ((short) action["tp_cost"] == -1) {
-			action["tp_cost"] = 0;
-		}
-
-		return action;
-	}
-
-	private static void ParseAbilities(Span<byte> bytes, int length) {
-		var recasts = new Dictionary<int, ModelObject>();
-
-		const int dataLength = 0x30;
-		for (var offset = 0; offset < length; offset += dataLength) {
-			var data = bytes.Slice(offset, dataLength);
-
-			data.Decode();
-
-			var reader = new SpanReader(data);
-			var action = ParseAbility(ref reader);
-			if (action == null) {
-				continue;
-			}
-
-			model["actions"].Add(action);
-
-			// Job ability
-			if (action.Id >= 0x0200 && action.Id < 0x0600) {
-				// Add to recast dictionary
-				var recast_id = (short) action["recast_id"];
-				recasts[recast_id] = new(recast_id) {
-					["action_id"] = action.Id - 0x200
-				};
-			}
-		}
-
-		// Remove default value
-		recasts.Remove(0);
-		model["ability_recasts"].AddRange(recasts.Select(kvp => kvp.Value));
 	}
 
 	public static void ParseBlueMagic(Span<byte> bytes) {

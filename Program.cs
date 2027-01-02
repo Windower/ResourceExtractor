@@ -147,14 +147,6 @@ internal class Program {
 				[0] = "ja",
 			},
 		},
-		["spells"] = new() {
-			["ROM/181/73.DAT"] = new() {
-				[0] = "en",
-			},
-			["ROM/181/69.DAT"] = new() {
-				[0] = "ja",
-			},
-		},
 		["titles"] = new() {
 			["ROM/180/78.DAT"] = new() {
 				[0] = "en",
@@ -313,15 +305,6 @@ internal class Program {
 					recast.Japanese = action.Japanese;
 					break;
 				}
-			}
-
-			// Trust party member name defaults:
-			foreach (var spell in model["spells"].OfType<ModelObject>()) {
-				if (!(spell.ContainsKey("type") && spell["type"] is MagicType.Trust && spell.English is not null)) {
-					continue;
-				}
-
-				spell["party_name"] = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(spell.English).Replace(" (UC)", "").Replace(" II", "").Replace(" ", "");
 			}
 
 			// Add categories to key items and synchronize IDs between languages for key items

@@ -798,7 +798,7 @@ internal class Program {
 	}
 
 	private static void ParseFields(string name) {
-		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: DMsgParser.Parse(File.ReadAllBytes(GetPath(pair.Key)), pair.Value))).ToArray();
+		var parsed = DatLut[name].Select(pair => (Fields: pair.Value, Entries: new DMsgTable(pair.Key).Parse(pair.Value))).ToArray();
 
 		var amend = model[name].Any();
 		if (!amend) {
